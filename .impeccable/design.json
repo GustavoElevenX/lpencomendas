@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T13:31:55.422Z",
+  "title": "Design System: Dezembro Mix",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Vermelho Mix"
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Amarelo celebração"
+      },
+      "admin": {
+        "role": "primary",
+        "displayName": "Verde operacional"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel"
+      },
+      "summary": {
+        "role": "secondary",
+        "displayName": "Amarelo resumo"
+      },
+      "admin-background": {
+        "role": "neutral",
+        "displayName": "Cinza operacional"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Manchete editorial",
+        "purpose": "Hero da campanha; escala responsiva e quebra balanceada."
+      },
+      "headline": {
+        "displayName": "Título de seção",
+        "purpose": "Hierarquia pública em Fraunces."
+      },
+      "body": {
+        "displayName": "Leitura e operação",
+        "purpose": "DM Sans local nos textos e controles."
+      },
+      "admin-title": {
+        "displayName": "Título operacional",
+        "purpose": "Painéis compactos da administração."
+      }
+    },
+    "shadows": [
+      {
+        "name": "consent",
+        "value": "0 10px 70px #0003",
+        "purpose": "Faixa flutuante de consentimento."
+      },
+      {
+        "name": "privacy",
+        "value": "0 -2px 14px #0000000a",
+        "purpose": "Controle de privacidade no rodapé."
+      },
+      {
+        "name": "segment-active",
+        "value": "0 2px 9px #2123180c",
+        "purpose": "Opção ativa do controle segmentado."
+      },
+      {
+        "name": "mobile-summary",
+        "value": "0 -5px 30px #2d2b200f",
+        "purpose": "Resumo fixo inferior."
+      },
+      {
+        "name": "order-detail",
+        "value": "-10px 0 55px #15251d24",
+        "purpose": "Painel lateral administrativo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-transition",
+        "value": "background 0.18s, transform 0.18s",
+        "purpose": "Hover de botões; deslocamento vertical de -1px."
+      },
+      {
+        "name": "occasion-transition",
+        "value": "color 0.2s",
+        "purpose": "Links da lista de ocasiões."
+      },
+      {
+        "name": "flavor-transition",
+        "value": "background 0.25s",
+        "purpose": "Quadro de sabor no hover."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "Remove animações e transições; usa scroll-behavior:auto."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-min",
+        "value": "1600px"
+      },
+      {
+        "name": "compact-max",
+        "value": "1150px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "900px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "650px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação pública principal; no shell administrativo herda o verde.",
+      "html": "<button class=\"ds-button\">Continuar</button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:50px;padding:14px 25px;border:1px solid transparent;border-radius:8px;background:var(--primary,#ad2535);color:#fff;font-family:var(--body,'DM Sans',sans-serif);font-weight:600;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s}.ds-button:hover{background:var(--primary-dark,#841b28);transform:translateY(-1px)}.ds-button:focus-visible{outline:3px solid #198064;outline-offset:4px}.ds-button:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}"
+    },
+    {
+      "name": "Botão amarelo",
+      "kind": "button",
+      "refersTo": "button-yellow",
+      "description": "CTA sobre o vermelho da campanha.",
+      "html": "<button class=\"ds-yellow\">Monte sua encomenda</button>",
+      "css": ".ds-yellow{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:50px;padding:14px 25px;border:1px solid transparent;border-radius:8px;background:var(--primary,#ad2535);color:#fff;font-family:var(--body,'DM Sans',sans-serif);font-weight:600;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s}.ds-yellow:hover{background:var(--primary-dark,#841b28);transform:translateY(-1px)}.ds-yellow:focus-visible{outline:3px solid #198064;outline-offset:4px}.ds-yellow:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-yellow{transition:none}}.ds-yellow{background:var(--accent,#ffe69a);color:#382c14}.ds-yellow:hover{background:#ffdc71}"
+    },
+    {
+      "name": "Botão contornado",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária com borda na cor do texto.",
+      "html": "<button class=\"ds-outline\">Voltar</button>",
+      "css": ".ds-outline{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:50px;padding:14px 25px;border:1px solid transparent;border-radius:8px;background:var(--primary,#ad2535);color:#fff;font-family:var(--body,'DM Sans',sans-serif);font-weight:600;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s}.ds-outline:hover{background:var(--primary-dark,#841b28);transform:translateY(-1px)}.ds-outline:focus-visible{outline:3px solid #198064;outline-offset:4px}.ds-outline:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-outline{transition:none}}.ds-outline{border-color:currentColor;color:var(--primary,#ad2535);background:transparent}.ds-outline:hover{background:#ad253509}"
+    },
+    {
+      "name": "Campo de formulário",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Rótulo acima, campo branco e foco visível.",
+      "html": "<label class=\"ds-field\">Seu nome<input class=\"ds-input\" type=\"text\" placeholder=\"Nome completo\" autocomplete=\"name\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:7px;font-size:.88rem;font-weight:500;margin-bottom:20px;color:var(--ink,#252722);font-family:var(--body,'DM Sans',sans-serif);}.ds-input{width:100%;min-height:48px;border:1px solid #c9cdc3;background:#fff;border-radius:6px;padding:11px 13px;font-size:1rem;font-weight:400;line-height:1.4;caret-color:var(--primary,#ad2535);font-family:var(--body,'DM Sans',sans-serif);}.ds-input:focus{border-color:var(--primary,#ad2535)}.ds-input:focus-visible{outline:3px solid #198064;outline-offset:4px}"
+    },
+    {
+      "name": "Escolha rápida",
+      "kind": "chip",
+      "refersTo": "choice",
+      "description": "Estado selecionado combina texto, borda primária e fundo suave.",
+      "html": "<div class=\"ds-choices\"><button class=\"ds-choice\">20 pessoas</button><button class=\"ds-choice ds-selected\" aria-pressed=\"true\">50 pessoas</button></div>",
+      "css": ".ds-choices{display:flex;gap:10px;flex-wrap:wrap}.ds-choice{padding:10px 14px;border:1px solid #d5d6ce;background:#fff;border-radius:6px;font-size:.9rem;font-weight:500;color:var(--ink,#252722);cursor:pointer;font-family:var(--body,'DM Sans',sans-serif);}.ds-choice.ds-selected{color:var(--primary,#ad2535);border-color:var(--primary,#ad2535);background:#fcf0ed}.ds-choice:focus-visible{outline:3px solid #198064;outline-offset:4px}"
+    },
+    {
+      "name": "Card de pacote",
+      "kind": "card",
+      "refersTo": "package-card",
+      "description": "Imagem reservada, volume serifado e conteúdo sobre superfície quente.",
+      "html": "<article class=\"ds-package\"><div class=\"ds-package-media\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" aria-hidden=\"true\"><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></svg><span>Fotografia real em breve</span></div><div class=\"ds-package-content\"><h3 class=\"ds-volume\">10 <span class=\"ds-unit\">litros</span></h3><p class=\"ds-package-copy\">Escolha os sabores da sua celebração.</p><a class=\"ds-package-link\" href=\"/encomenda\">Monte sua encomenda</a></div></article>",
+      "css": ".ds-package{background:#f7f6f1;border-radius:var(--radius,14px);overflow:hidden;max-width:300px;font-family:var(--body,'DM Sans',sans-serif);}.ds-package-media{aspect-ratio:1.3;background:#eeece3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:25px;color:#68665e;text-align:center;font-size:.85rem}.ds-package-content{padding:24px 22px}.ds-volume{font-family:var(--heading,'Fraunces',Georgia,serif);font-weight:500;font-size:3rem;color:var(--primary,#ad2535);margin:0 0 8px}.ds-unit{font-family:var(--body,'DM Sans',sans-serif);font-size:1rem;font-weight:500;color:var(--ink,#252722)}.ds-package-copy{font-size:.86rem;line-height:1.7;color:var(--muted,#62655e);margin:12px 0 26px}.ds-package-link{color:var(--primary,#ad2535);font-size:.86rem;font-weight:600;text-underline-offset:6px}.ds-package-link:hover{text-decoration-thickness:2px}.ds-package-link:focus-visible{outline:3px solid #198064;outline-offset:4px}"
+    },
+    {
+      "name": "Navegação administrativa",
+      "kind": "nav",
+      "description": "Verde operacional com posição atual e hover; faixa rolável no celular.",
+      "html": "<nav class=\"ds-admin-nav\" aria-label=\"Navegação administrativa\"><button class=\"ds-admin-item ds-admin-current\" aria-current=\"page\">Solicitações</button><button class=\"ds-admin-item\">Catálogo</button><button class=\"ds-admin-item\">Configurações</button></nav>",
+      "css": ".ds-admin-nav{display:flex;flex-direction:column;gap:5px;background:#183f35;color:#e5f0e9;padding:18px;font-family:var(--body,'DM Sans',sans-serif);}.ds-admin-item{display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;text-align:left;padding:13px 12px;border-radius:7px;font-size:.84rem;line-height:1.5;cursor:pointer;font-family:var(--body,'DM Sans',sans-serif);}.ds-admin-current{background:#2c584a;color:#fff}.ds-admin-item:hover{background:#244e41}.ds-admin-item:focus-visible{outline:3px solid #198064;outline-offset:4px}@media(max-width:650px){.ds-admin-nav{flex-direction:row;overflow-x:auto;gap:6px}.ds-admin-item{white-space:nowrap;flex-shrink:0;font-size:.71rem;padding:10px}}"
+    },
+    {
+      "name": "Etiqueta de status",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Status textual informativo com tratamento verde uniforme.",
+      "html": "<span class=\"ds-status\">Recebido</span>",
+      "css": ".ds-status{font-size:.71rem;background:#e9f0eb;color:#3f6050;border-radius:5px;display:inline-flex;padding:5px 8px;white-space:nowrap;font-family:var(--body,'DM Sans',sans-serif);}"
+    },
+    {
+      "name": "Resumo da encomenda",
+      "kind": "custom",
+      "refersTo": "order-summary",
+      "description": "Superfície amarela que acompanha volume e contexto no desktop; no app vira barra inferior no celular.",
+      "html": "<aside class=\"ds-summary\"><p class=\"ds-summary-label\">Sua encomenda</p><h2 class=\"ds-summary-title\">Um bom encontro</h2><div class=\"ds-summary-volume\"><strong>0 L</strong><span>Adicione os sabores da sua celebração.</span></div><p class=\"ds-summary-note\">Solicitação sujeita à confirmação da equipe.</p></aside>",
+      "css": ".ds-summary{background:#fff0bc;border-radius:var(--radius,14px);padding:28px;max-width:330px;color:var(--ink,#252722);font-family:var(--body,'DM Sans',sans-serif);}.ds-summary-label{font-size:.8rem;color:#736039;margin:0}.ds-summary-title{font-family:var(--heading,'Fraunces',Georgia,serif);font-size:1.65rem;font-weight:400;line-height:1.1;letter-spacing:-.035em;margin:8px 0 0}.ds-summary-volume{padding:26px 0;border-bottom:1px solid #ddc98d;display:flex;flex-direction:column;gap:5px;color:#714c21}.ds-summary-volume strong{font-family:var(--heading,'Fraunces',Georgia,serif);font-size:3rem;font-weight:500;letter-spacing:-.03em}.ds-summary-volume span{font-size:.84rem;color:#71623e}.ds-summary-note{font-size:.84rem;margin:20px 0 0}"
+    },
+    {
+      "name": "Etapas da encomenda",
+      "kind": "custom",
+      "description": "Trilho de seis passos com concluído, atual e futuro bloqueado.",
+      "html": "<nav class=\"ds-stepper\" aria-label=\"Etapas da encomenda\"><button class=\"ds-step ds-done\"><span class=\"ds-step-dot\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg></span>Ocasião</button><button class=\"ds-step ds-current\" aria-current=\"step\"><span class=\"ds-step-dot\">2</span>Convidados</button><button class=\"ds-step\" disabled><span class=\"ds-step-dot\">3</span>Encomenda</button><button class=\"ds-step\" disabled><span class=\"ds-step-dot\">4</span>Agendamento</button><button class=\"ds-step\" disabled><span class=\"ds-step-dot\">5</span>Contato</button><button class=\"ds-step\" disabled><span class=\"ds-step-dot\">6</span>Revisão</button></nav>",
+      "css": ".ds-stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:0;font-family:var(--body,'DM Sans',sans-serif);}.ds-step{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;font-size:.86rem;color:#76796f;cursor:pointer;font-family:var(--body,'DM Sans',sans-serif);}.ds-step:after{content:'';height:1px;background:#d8dace;position:absolute;left:calc(50% + 25px);right:calc(-50% + 25px);top:18px}.ds-step:last-child:after{display:none}.ds-step-dot{display:grid;place-items:center;background:#e8e9e2;width:36px;height:36px;border-radius:50%;font-size:.95rem}.ds-current{color:var(--primary,#ad2535);font-weight:600}.ds-current .ds-step-dot,.ds-done .ds-step-dot{background:var(--primary,#ad2535);color:#fff}.ds-step:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}.ds-step:focus-visible{outline:3px solid #198064;outline-offset:4px}@media(max-width:650px){.ds-step{font-size:.63rem;padding-inline:0;gap:8px}.ds-step-dot{width:29px;height:29px;font-size:.8rem}.ds-step:after{left:calc(50% + 17px);right:calc(-50% + 17px);top:15px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Celebração editorial Mix",
+    "overview": "A superfície pública combina manchetes expressivas, vermelho de campanha, amarelo acolhedor e espaço branco generoso. A composição reserva espaço para fotografias reais sem simular produtos ou identidade oficial ausente.\n\nO montador usa escolhas legíveis, progresso e resumo persistente. A administração assume linguagem operacional em DM Sans, branco, cinza e verde, com tabelas, filtros e dados reais. docs/concept.png é referência inicial sem aprovação humana; texto e restrições do briefing prevalecem.",
+    "keyCharacteristics": [
+      "Manchetes editoriais e controles diretos.",
+      "Cor por contexto: celebração pública, operação administrativa.",
+      "Superfícies planas, curvas discretas e divisores leves.",
+      "Fotografias reais ou ausência explicitamente identificada.",
+      "Estados funcionais, foco visível e adaptação ao celular."
+    ],
+    "rules": [
+      {
+        "name": "The Context Rule",
+        "body": "A campanha usa o vermelho; a administração redefine a cor primária para verde.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Rule",
+        "body": "Fraunces para expressão pública e DM Sans para operação; respeitar brand.headingFont.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "Sombra explica sobreposição; cards de conteúdo permanecem planos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preservar texto do briefing e a direção visual da campanha.",
+      "Do consultar settings.brand para padrões substituíveis.",
+      "Do manter foco, rótulos, estados reais e números tabulares.",
+      "Do respeitar movimento reduzido e safe area.",
+      "Do manter placeholders até receber fotografias reais."
+    ],
+    "donts": [
+      "Don't inventar fotografias de produtos, identidade oficial ou dados.",
+      "Don't expor preços públicos ou tratar solicitação como venda.",
+      "Don't reintroduzir duração, nomes inventados de pacotes ou criação de venda administrativa.",
+      "Don't aplicar o hero editorial aos painéis administrativos.",
+      "Don't alegar aprovação humana do conceito inicial."
+    ]
+  }
+}
