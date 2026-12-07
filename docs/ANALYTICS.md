@@ -41,6 +41,10 @@ Valor potencial soma orçamentos não cancelados, inclusive já confirmados; nã
 
 ## Plataformas externas
 
+O Meta Pixel autorizado é `2113681579272819`, configurado nos dados iniciais e no banco usado pelo site. O SDK e o `PageView` só são ativados após o visitante permitir métricas; reabrir as preferências não duplica a inicialização. A revogação interrompe a coleta. A instalação reutiliza o provedor existente para evitar dois carregamentos do mesmo Pixel.
+
+Os testes automatizados interceptam o SDK e as chamadas da Meta, verificando consentimento, ID, `PageView` único e revogação sem enviar tráfego de teste à conta real. CAPI e conversão confirmada continuam desativadas na configuração atual.
+
 GA4 e Meta Pixel só carregam quando configurados e autorizados pelo visitante. Eventos comuns não carregam PII. Não há `Purchase` de navegador no clique do WhatsApp. A CAPI só enfileira conversão com consentimento, configuração autorizada e primeira confirmação administrativa. A fila usa event_id estável por encomenda; cancelamento anterior ao envio impede envio.
 
 O dispatcher do painel envia lotes de até 20, com até cinco tentativas e timeout por envio, usando token apenas do ambiente servidor. O payload usa action_source `other` para confirmação manual e identificador externo pseudonimizado em SHA-256; não compartilha telefone, nome, documento ou endereço. O identificador pode ter baixa correspondência sem identificação adicional autorizada; não se afirma atribuição perfeita. Falhas e estados ficam na fila, sem exposição do token.

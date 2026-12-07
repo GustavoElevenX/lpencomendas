@@ -289,3 +289,15 @@ Consentimento é faixa branca flutuante com ações reais; em telas menores queb
 - **Don't** reintroduzir campo de duração, nomes inventados de pacotes ou ação de criar venda administrativa a partir do conceito inicial.
 - **Don't** trocar as fontes locais por requisições externas ou opções fora da configuração existente.
 - **Don't** aplicar sombra a todos os cards ou transportar o hero editorial para painéis operacionais.
+
+## Tipografia da LP curta
+
+A LP curta (`/`) e o fluxo de encomenda (`/encomenda`) usam Outfit Variable nos títulos e Manrope Variable no texto e nos controles, conforme solicitação da responsável. Os arquivos são servidos localmente pelo Fontsource, com `font-display: swap` e carregamento por faixa Unicode. A campanha completa de comparação e a administração mantêm suas famílias anteriores.
+
+A hierarquia pública usa peso 800 no título principal, 750 nos títulos de seção e nas abas, e 400–650 em texto e controles. Os títulos de escolha recebem a cor primária para dar ênfase, sem reduzir o contraste dos textos de apoio. A escala compacta da LP curta está em `quick-order.css`; os papéis compartilhados e o bloco de pagamento estão em `public-type.css`.
+
+A revisão final destaca a entrada de 50% para confirmar a encomenda e exige a preferência Pix ou cartão. A escolha é salva e incluída no resumo do WhatsApp; a cobrança e a confirmação continuam com a equipe.
+
+### Escolha de açúcar no resumo
+
+O resumo editável usa duas opções de rádio visíveis, com e sem açúcar, em lugar do seletor nativo. A seleção combina borda, cor e marca de confirmação; foco de teclado continua visível, e opções indisponíveis ficam desabilitadas. Nome e tamanho aparecem uma vez no cabeçalho do item, e a remoção fica separada dos controles de quantidade. Em telas pequenas, as opções têm pelo menos 44px de altura. A navegação por setas preserva o foco mesmo quando a linha muda de opção ou é agrupada com outra linha igual.

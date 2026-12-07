@@ -1,3 +1,4 @@
+import type { PaymentMethod } from './payment';
 export type Sugar = 'unspecified' | 'with' | 'without';
 export type Product = { id: string; name: string; image: string | null; active: boolean };
 export type Sku = {
@@ -10,7 +11,7 @@ export type Sku = {
   active: boolean;
   available: boolean;
 };
-export type Line = { skuId: string; quantity: number };
+export type Line = { skuId: string; quantity: number; sugar?: Exclude<Sugar, 'unspecified'> };
 export type Package = {
   id: string;
   name: string;
@@ -149,6 +150,7 @@ export type OrderInput = {
     notes: string;
   };
   customer: { type: 'pf' | 'pj'; name: string; company: string; phone: string; document: string };
+  paymentMethod: PaymentMethod;
   privacy: boolean;
   website?: string;
   consent: boolean;
@@ -177,7 +179,8 @@ export type Quote = {
     unitCents: number;
   }[];
 };
-export type Order = OrderInput & {
+export type Order = Omit<OrderInput, 'paymentMethod'> & {
+  paymentMethod?: PaymentMethod;
   id: string;
   code: string;
   createdAt: string;

@@ -1,5 +1,6 @@
 import type { Order, Settings } from './types';
 import { formatVolume, sizeLabel, sugarLabel } from './types';
+import { paymentLabels, depositNotice } from './payment';
 export const DEFAULT_WHATSAPP = '5598985230503';
 export function whatsappMessage(order: Order, stores: Settings['stores']) {
   const c = order.customer;
@@ -42,6 +43,15 @@ export function whatsappMessage(order: Order, stores: Settings['stores']) {
           `Referência: ${s.reference || 'Nenhuma'}`,
         ]),
     `Observações: ${s.notes || 'Nenhuma.'}`,
+    ...(order.paymentMethod
+      ? [
+          '',
+          '*PAGAMENTO*',
+          `Forma de pagamento: ${paymentLabels[order.paymentMethod]}`,
+          depositNotice,
+          'Valores e instruções de pagamento serão confirmados pela equipe no WhatsApp.',
+        ]
+      : []),
     '',
     'Gostaria de finalizar minha encomenda com vocês!',
   ].join('\n');

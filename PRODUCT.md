@@ -20,7 +20,7 @@ Orientar quantidades, montar encomendas sem preços públicos, salvar solicitaç
 
 ## Capabilities and Constraints
 
-400 ml por pessoa; sem mínimo; antecedência de 48 horas corridas em America/Fortaleza. Solicitações não são vendas. Catálogo 2025 exige aprovação administrativa para 2026. Sem fotos artificiais, pesquisa externa de imagens ou números de WhatsApp presumidos.
+400 ml por pessoa; sem mínimo; antecedência de 48 horas corridas em America/Fortaleza. A confirmação da encomenda exige pagamento de 50% do valor total. O cliente escolhe Pix ou cartão ao finalizar; a preferência é registrada, e a equipe orienta o pagamento pelo WhatsApp. Solicitações não são vendas. Catálogo 2025 exige aprovação administrativa para 2026. Sem fotos artificiais, pesquisa externa de imagens ou números de WhatsApp presumidos.
 
 ## Brand Commitments
 
@@ -37,3 +37,7 @@ Preços restritos ao servidor e administração. Aprovação comercial explícit
 ## Accessibility & Inclusion
 
 Responsivo, navegação por teclado, foco visível, contraste e redução de movimento.
+
+## Açúcar por item
+
+O cliente escolhe com açúcar ou sem açúcar para cada sabor e tamanho, inclusive no resumo editável de pacotes e sugestões. As duas opções podem coexistir na mesma encomenda com quantidades separadas. Variações cadastradas respeitam seus preços e disponibilidade; quando o catálogo não diferencia açúcar, a escolha é registrada como preferência e o orçamento depende da validação da equipe.

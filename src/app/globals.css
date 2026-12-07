@@ -946,6 +946,11 @@ details p {
   margin-block: 40px 50px;
   gap: 0;
 }
+.stepper.quick-stepper {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 650px;
+  margin-inline: auto;
+}
 .stepper button {
   background: none;
   border: 0;

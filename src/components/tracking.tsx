@@ -24,11 +24,13 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     fbq?: ((...args: unknown[]) => void) & {
+      push?: (...args: unknown[]) => void;
       queue?: unknown[];
       callMethod?: (...args: unknown[]) => void;
       loaded?: boolean;
       version?: string;
     };
+    _fbq?: Window['fbq'];
   }
 }
 export function TrackingProvider({
@@ -106,7 +108,9 @@ export function TrackingProvider({
       fbq.queue = [];
       fbq.loaded = true;
       fbq.version = '2.0';
+      fbq.push = fbq;
       window.fbq = fbq;
+      window._fbq ??= fbq;
       fbq('set', 'autoConfig', false, config.metaPixel);
       fbq('init', config.metaPixel, { external_id: visitorId });
       const script = document.createElement('script');

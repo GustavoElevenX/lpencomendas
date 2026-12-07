@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { seedCatalog, seedSettings } from '../src/server/seed-data';
-import { recommend, orderVolume, sameComposition } from '../src/lib/recommendation';
+import {
+  mergeLines,
+  recommend,
+  orderVolume,
+  replaceLine,
+  sameComposition,
+} from '../src/lib/recommendation';
+import { sugarChoices } from '../src/lib/sugar';
 import { priceOrder } from '../src/server/pricing';
 import { validateSchedule, eventInstant } from '../src/lib/scheduling';
 import {
@@ -45,6 +52,93 @@ test('pacotes oficiais têm composição, volume e valores próprios', () => {
     c.packages[3].items.reduce((s, i) => s + i.quantity, 0),
     12,
   );
+});
+
+test('com e sem açúcar mantêm quantidades separadas para o mesmo sabor e tamanho', () => {
+  const lines = mergeLines([
+    { skuId: 'laranja-1000', quantity: 1, sugar: 'with' },
+    { skuId: 'laranja-1000', quantity: 2, sugar: 'without' },
+    { skuId: 'laranja-1000', quantity: 3, sugar: 'with' },
+  ]);
+  assert.equal(lines.length, 2);
+  assert.equal(lines.find((i) => i.sugar === 'with')?.quantity, 4);
+  assert.equal(lines.find((i) => i.sugar === 'without')?.quantity, 2);
+  assert.equal(orderVolume(lines, c.skus), 6000);
+  const quote = priceOrder(c, { ...s, pricingApproved: true }, lines, null, 'pickup');
+  assert.equal(quote.items.length, 2);
+  assert.equal(quote.pricingPending, true);
+  assert.deepEqual(new Set(quote.items.map((i) => i.sugar)), new Set(['with', 'without']));
+  const combined = replaceLine(
+    lines,
+    lines.find((i) => i.sugar === 'without')!,
+    { skuId: 'laranja-1000', quantity: 2, sugar: 'with' },
+  );
+  assert.equal(combined.length, 1);
+  assert.equal(combined[0].quantity, 6);
+  const customized = c.packages[0].items.map((item, index) =>
+    index ? item : { ...item, sugar: 'without' as const },
+  );
+  assert.equal(priceOrder(c, s, customized, c.packages[0].id, 'pickup').fixedPackage, false);
+  assert.throws(
+    () =>
+      priceOrder(
+        c,
+        s,
+        [
+          { skuId: 'laranja-1000', quantity: 6000, sugar: 'with' },
+          { skuId: 'laranja-1000', quantity: 6000, sugar: 'without' },
+        ],
+        null,
+        'pickup',
+      ),
+    /Quantidade/,
+  );
+});
+
+test('opções de açúcar respeitam variações cadastradas e indisponibilidade', () => {
+  const base = c.skus.find((sku) => sku.id === 'laranja-1000')!;
+  assert.deepEqual(
+    sugarChoices([base], 1000).map((choice) => choice.sugar),
+    ['with', 'without'],
+  );
+  const variants = [
+    base,
+    { ...base, id: 'laranja-com', sugar: 'with' as const },
+    { ...base, id: 'laranja-sem', sugar: 'without' as const, available: false },
+  ];
+  assert.deepEqual(
+    sugarChoices(variants, 1000).map((choice) => choice.sku.id),
+    ['laranja-com'],
+  );
+  const catalog = { ...c, skus: [...c.skus, ...variants.slice(1)] };
+  assert.throws(
+    () =>
+      priceOrder(catalog, s, [{ skuId: base.id, quantity: 1, sugar: 'without' }], null, 'pickup'),
+    /variação de açúcar/,
+  );
+  assert.throws(
+    () =>
+      priceOrder(
+        catalog,
+        s,
+        [{ skuId: 'laranja-com', quantity: 1, sugar: 'without' }],
+        null,
+        'pickup',
+      ),
+    /não está disponível/,
+  );
+  const merged = priceOrder(
+    catalog,
+    s,
+    [
+      { skuId: 'laranja-com', quantity: 1 },
+      { skuId: 'laranja-com', quantity: 2, sugar: 'with' },
+    ],
+    null,
+    'pickup',
+  );
+  assert.equal(merged.items.length, 1);
+  assert.equal(merged.items[0].quantity, 3);
 });
 for (const guests of [10, 20, 25, 35, 37, 50, 75, 100, 125, 150, 200, 300])
   test(`${guests} pessoas: ${guests * 400} ml, sem arredondar convidados`, () => {
@@ -388,6 +482,20 @@ test('WhatsApp inclui código, sabores e agendamento; nunca preços', () => {
   assert(!/R\$|172,03|17203|94,99/.test(message));
   assert.equal(whatsappLink('', message), null);
   assert(whatsappLink('5598999999999', message)?.startsWith('https://wa.me/5598999999999?text='));
+});
+
+test('WhatsApp inclui Pix ou cartão e a entrada de 50%, preservando pedidos antigos sem preferência', () => {
+  const legacy = fixture();
+  assert(!whatsappMessage(legacy, s.stores).includes('*PAGAMENTO*'));
+  for (const [method, label] of [
+    ['pix', 'Pix'],
+    ['card', 'Cartão'],
+  ] as const) {
+    const message = whatsappMessage({ ...legacy, paymentMethod: method }, s.stores);
+    assert(message.includes(`Forma de pagamento: ${label}`));
+    assert(message.includes('pagar 50% do valor total'));
+    assert(!message.includes('R$'));
+  }
 });
 
 test('WhatsApp autorizado preserva o resumo completo de retirada e os caracteres da mensagem', () => {

@@ -10,24 +10,51 @@ export function priceOrder(
   district = '',
 ): Quote {
   if (!lines.length) throw new Error('Adicione pelo menos um produto.');
-  const items = mergeLines(lines).map((line) => {
+  const normalizedLines = lines.map((line) => {
+    const sku = catalog.skus.find((s) => s.id === line.skuId);
+    return sku && sku.sugar !== 'unspecified' && line.sugar === sku.sugar
+      ? { skuId: line.skuId, quantity: line.quantity }
+      : line;
+  });
+  const items = mergeLines(normalizedLines).map((line) => {
     const s = catalog.skus.find((s) => s.id === line.skuId);
     const p = catalog.products.find((p) => p.id === s?.productId);
     if (!s || !p || !s.active || !s.available || !p.active)
       throw new Error('Um produto da encomenda está indisponível. Revise os sabores.');
     if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 10000)
       throw new Error('Quantidade inválida.');
+    if (line.sugar !== undefined && line.sugar !== 'with' && line.sugar !== 'without')
+      throw new Error('Escolha com açúcar ou sem açúcar.');
+    if (line.sugar && s.sugar !== 'unspecified' && line.sugar !== s.sugar)
+      throw new Error('A opção de açúcar escolhida não está disponível para este produto.');
+    if (
+      line.sugar &&
+      s.sugar === 'unspecified' &&
+      catalog.skus.some(
+        (variant) =>
+          variant.productId === s.productId &&
+          variant.volumeMl === s.volumeMl &&
+          variant.active &&
+          variant.sugar !== 'unspecified',
+      )
+    )
+      throw new Error('Selecione a variação de açúcar cadastrada para este produto.');
     return {
       skuId: s.id,
       name: p.name,
       volumeMl: s.volumeMl,
-      sugar: s.sugar,
+      sugar: line.sugar || s.sugar,
       quantity: line.quantity,
       unitCents: s.priceCents,
     };
   });
+  for (const skuId of new Set(items.map((i) => i.skuId))) {
+    if (items.filter((i) => i.skuId === skuId).reduce((total, i) => total + i.quantity, 0) > 10000)
+      throw new Error('Quantidade inválida.');
+  }
   const reference = catalog.packages.find((p) => p.id === packageId);
-  const fixed = !!reference && reference.active && sameComposition(lines, reference.items);
+  const fixed =
+    !!reference && reference.active && sameComposition(normalizedLines, reference.items);
   if (reference && !reference.active)
     throw new Error('Este pacote está indisponível. Personalize sua encomenda.');
   const subtotalCents = fixed
@@ -63,7 +90,12 @@ export function priceOrder(
     deliveryCents,
     totalCents: subtotalCents - discountCents + (deliveryCents ?? 0),
     partial: deliveryCents === null,
-    pricingPending: !settings.pricingApproved,
+    pricingPending:
+      !settings.pricingApproved ||
+      lines.some(
+        (line) =>
+          line.sugar && catalog.skus.some((s) => s.id === line.skuId && s.sugar === 'unspecified'),
+      ),
     fixedPackage: fixed,
     adjustedCents: null,
     approvedBy: null,

@@ -4,8 +4,6 @@ import { LockKeyhole } from 'lucide-react';
 import { api } from '@/lib/client-api';
 import { Brand } from './brand';
 export function AdminLogin() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -17,6 +15,9 @@ export function AdminLogin() {
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          const fields = new FormData(e.currentTarget);
+          const email = String(fields.get('email') ?? '');
+          const password = String(fields.get('password') ?? '');
           setBusy(true);
           setError('');
           try {
@@ -32,19 +33,17 @@ export function AdminLogin() {
           E-mail (se usar Supabase Auth)
           <input
             type="email"
+            name="email"
             autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
           />
         </label>
         <label className="field">
           Senha
           <input
             type="password"
+            name="password"
             autoComplete="current-password"
             required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
           />
         </label>
         {error ? (

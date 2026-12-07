@@ -12,7 +12,8 @@ const child = spawn(
       DATABASE_URL: '',
       LOCAL_DB_PATH: resolve(`.data/e2e-${process.pid}.sqlite`),
       NEXT_DIST_DIR: '.next-e2e',
-      NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:3100',
+      // Deliberately differ from the browser's loopback IP to cover local alias handling.
+      NEXT_PUBLIC_SITE_URL: 'http://localhost:3100',
       SESSION_SECRET: 'e2e-only-secret-that-is-longer-than-32-characters',
       ADMIN_PASSWORD_HASH: `${salt}:${scryptSync('E2E-Only-Password-2026!', salt, 64).toString('hex')}`,
     },

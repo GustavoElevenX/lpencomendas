@@ -24,6 +24,7 @@ import {
 import { hashPassword, verifyPassword, verifySession, signSession } from '../src/server/security';
 import type { OrderInput } from '../src/lib/types';
 import { orderSchema } from '../src/server/validation';
+import { production } from '../src/lib/analytics';
 import { dispatchConversions, conversionStatus } from '../src/server/conversions';
 const directory = mkdtempSync(join(tmpdir(), 'mix-integration-'));
 process.env.LOCAL_DB_PATH = join(directory, 'test.sqlite');
@@ -65,6 +66,7 @@ function input(): OrderInput {
       phone: '98999999999',
       document: '',
     },
+    paymentMethod: 'pix',
     privacy: true,
     consent: true,
     visitorId: randomUUID(),
@@ -91,6 +93,7 @@ test('banco, seed, solicitação, idempotência, snapshot, atendimento e auditor
   assert.equal(first.code, 'DMX-000001');
   assert.equal((await readOrders()).length, 1);
   assert.equal(first.status, 'Solicitação recebida');
+  assert.equal(first.paymentMethod, 'pix');
   assert.equal(first.quote.partial, false);
   assert.equal(first.quote.deliveryCents, 0);
   assert.equal(first.volumeMl, 14000);
@@ -154,6 +157,28 @@ test('banco, seed, solicitação, idempotência, snapshot, atendimento e auditor
   await saveSettings(capacity, 'test-admin');
   await assert.rejects(() => submitOrder(input(), now), /capacidade/);
 });
+test('pagamento exige Pix ou cartão, persiste a preferência e mantém a confirmação com a equipe', async () => {
+  const request = input();
+  request.schedule.date = '2026-12-22';
+  request.consent = false;
+  const { paymentMethod: _paymentMethod, ...withoutPayment } = request;
+  assert(!orderSchema.safeParse(withoutPayment).success);
+  const invalid = { ...request, paymentMethod: 'cash' as OrderInput['paymentMethod'] };
+  assert(!orderSchema.safeParse(invalid).success);
+  const count = (await readOrders()).length;
+  await assert.rejects(() => submitOrder(invalid, now), /Pix ou cartão/);
+  assert.equal((await readOrders()).length, count);
+  for (const paymentMethod of ['pix', 'card'] as const) {
+    const order = await submitOrder(
+      { ...request, idempotencyKey: randomUUID(), paymentMethod },
+      now,
+    );
+    const saved = (await readOrders()).find((o) => o.id === order.id);
+    assert.equal(saved?.paymentMethod, paymentMethod);
+    assert.equal(saved?.status, 'Solicitação recebida');
+  }
+});
+
 test('novas solicitações exigem retirada em unidade válida e rejeitam delivery sem salvar', async () => {
   const count = (await readOrders()).length;
   const request = input();
@@ -172,6 +197,40 @@ test('novas solicitações exigem retirada em unidade válida e rejeitam deliver
   request.schedule.storeId = 'unidade-inexistente';
   await assert.rejects(() => submitOrder(request, now), /unidade/);
   assert.equal((await readOrders()).length, count);
+});
+
+test('açúcar por item persiste sem misturar quantidades no WhatsApp e na produção', async () => {
+  const request = input();
+  request.schedule.date = '2026-12-23';
+  request.consent = false;
+  request.items = [
+    { skuId: 'laranja-1000', quantity: 2, sugar: 'with' },
+    { skuId: 'laranja-1000', quantity: 3, sugar: 'without' },
+  ];
+  assert(orderSchema.safeParse(request).success);
+  assert(
+    !orderSchema.safeParse({ ...request, items: [{ ...request.items[0], sugar: 'invalid' }] })
+      .success,
+  );
+  const order = await submitOrder(request, now);
+  const saved = (await readOrders()).find((o) => o.id === order.id)!;
+  assert.deepEqual(saved.items, request.items);
+  assert.equal(saved.quote.items.length, 2);
+  const summary = publicReceipt(saved, await readSettings()).message;
+  assert(summary.includes('2x Laranja — 1 L — Com açúcar'));
+  assert(summary.includes('3x Laranja — 1 L — Sem açúcar'));
+  const sql = await ensureDb();
+  const stored = await sql.query('SELECT quantity,payload FROM order_items WHERE order_id=?', [
+    order.id,
+  ]);
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].quantity, 5);
+  assert.equal(JSON.parse(stored[0].payload).variations.length, 2);
+  const confirmed = { ...saved, status: 'Confirmado' as const };
+  const rows = production([confirmed], request.schedule.date).rows;
+  assert.equal(rows.length, 2);
+  assert.equal(rows.find((row) => row.sugar === 'with')?.quantity, 2);
+  assert.equal(rows.find((row) => row.sugar === 'without')?.quantity, 3);
 });
 
 test('retirada persiste a unidade escolhida nas quatro lojas habilitadas', async () => {

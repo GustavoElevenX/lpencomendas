@@ -113,7 +113,7 @@ export function production(orders: Order[], date: string) {
   for (const o of confirmed)
     for (const i of o.quote.items) {
       const store = o.schedule.mode === 'delivery' ? 'Entrega' : o.schedule.storeId;
-      const key = [i.skuId, store, o.schedule.time].join('|');
+      const key = [i.skuId, i.sugar, store, o.schedule.time].join('|');
       const row = map.get(key) || {
         flavor: i.name,
         volumeMl: i.volumeMl,

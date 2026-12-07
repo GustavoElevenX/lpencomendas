@@ -3,8 +3,13 @@
 - WhatsApp central autorizado: +55 98 98523-0503, configurado também no banco usado pelo site.
 - Novas encomendas aceitam somente retirada. O formulário exige uma das quatro unidades habilitadas e não oferece delivery ou endereço de entrega. A API rejeita tentativas de criar entregas, e pedidos existentes mantêm seu histórico.
 - O botão final salva a solicitação e abre automaticamente o contato com o resumo preenchido. O resumo inclui código, cliente/contato, empresa quando aplicável, ocasião, convidados, tipo de combinação, sabores, açúcar, tamanhos, quantidades, volume, rendimento, agendamento, unidade de retirada, endereço da unidade e observações. Os valores internos continuam restritos à equipe.
-- `npm test`: 54 testes aprovados. `npm run typecheck` e `npm run build`: aprovados.
-- `npm run test:e2e`: seis cenários aprovados, incluindo retirada PF em Golden e retirada PJ em Cohama no celular, bloqueio de unidade vazia e rejeição de delivery pela API. As navegações para `wa.me` foram interceptadas pelo teste, que verificou o número e o texto completo; nenhuma mensagem foi enviada ao WhatsApp.
+- LP curta com pacotes prontos primeiro e combos personalizados como segunda opção, validada em desktop e celular; a campanha longa está em `/campanha-completa`.
+- Escolhas com e sem açúcar preservam quantidades separadas no carrinho, banco, WhatsApp e produção. As opções do resumo aceitam teclado e mantêm o foco ao alterar ou agrupar itens.
+- Pix ou cartão é obrigatório na revisão; a entrada de 50% é informada antes da confirmação e incluída no resumo.
+- `npm test`: 60 testes aprovados. `npm run typecheck` e `npm run build`: aprovados.
+- `npm run test:e2e`: oito cenários aprovados, incluindo retirada PF em Golden e retirada PJ em Cohama no celular, bloqueio de unidade vazia e rejeição de delivery pela API. As navegações para `wa.me` foram interceptadas pelo teste, que verificou o número e o texto completo; nenhuma mensagem foi enviada ao WhatsApp.
+- Meta Pixel `2113681579272819` configurado também no banco do site; o teste cobre ausência de carregamento antes do consentimento, inicialização e `PageView` únicos, e revogação. O SDK e as chamadas externas são interceptados nos testes. CAPI permanece desativada.
+- O login administrativo lê os valores efetivos do formulário, preservando preenchimento anterior à hidratação e preenchimento automático. A jornada autenticada, confirmação e exportação passaram após a correção.
 
 ## Verificação anterior — 04/12/2026
 

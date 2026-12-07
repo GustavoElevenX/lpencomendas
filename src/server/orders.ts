@@ -10,6 +10,7 @@ import { audit, init, insertEvent, readCatalog, readOrders, readSettings } from 
 import { cleanAttribution } from '../lib/analytics';
 import { HttpError } from './security';
 import { whatsappLink, whatsappMessage } from '../lib/whatsapp';
+import { paymentMethods } from '../lib/payment';
 function receiptSignature(value: string) {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32)
@@ -57,6 +58,8 @@ export async function submitOrder(input: OrderInput, now = new Date()) {
         'As encomendas estão disponíveis somente para retirada nas unidades.',
       );
     const [catalog, settings] = await Promise.all([readCatalog(c), readSettings(c)]);
+    if (!paymentMethods.includes(input.paymentMethod))
+      throw new HttpError(400, 'Escolha Pix ou cartão como forma de pagamento.');
     if (input.guests && input.guests > settings.maxGuests)
       throw new Error('A quantidade excede o limite de convidados.');
     if (settings.requireDocument && !input.customer.document)
@@ -124,11 +127,21 @@ export async function submitOrder(input: OrderInput, now = new Date()) {
         JSON.stringify(order),
       ],
     );
-    for (const i of quote.items)
+    const storedItems = new Map<string, typeof quote.items>();
+    for (const item of quote.items)
+      storedItems.set(item.skuId, [...(storedItems.get(item.skuId) || []), item]);
+    for (const variants of storedItems.values()) {
+      const first = variants[0];
+      const quantity = variants.reduce((total, item) => total + item.quantity, 0);
+      const item =
+        variants.length === 1
+          ? first
+          : { ...first, sugar: 'unspecified', quantity, variations: variants };
       await c.query(
         'INSERT INTO order_items(order_id,sku_id,quantity,unit_cents,payload) VALUES(?,?,?,?,?)',
-        [id, i.skuId, i.quantity, i.unitCents, JSON.stringify(i)],
+        [id, first.skuId, quantity, first.unitCents, JSON.stringify(item)],
       );
+    }
     await c.query('INSERT INTO quotes(id,order_id,payload,created_at,actor) VALUES(?,?,?,?,?)', [
       randomUUID(),
       id,

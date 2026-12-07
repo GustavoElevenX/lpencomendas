@@ -92,9 +92,24 @@ export async function login(password: string, email: string) {
 }
 export function assertOrigin(request: Request) {
   const origin = request.headers.get('origin');
-  const expected = new URL(request.url).origin;
-  if (!origin || (origin !== expected && origin !== process.env.NEXT_PUBLIC_SITE_URL))
-    throw new HttpError(403, 'Origem não autorizada.');
+  const expected = new URL(request.url);
+  let allowed =
+    !!origin && (origin === expected.origin || origin === process.env.NEXT_PUBLIC_SITE_URL);
+  // Next dev can expose a localhost request URL while the browser uses a loopback IP.
+  // Keep this equivalence local to development and require the same port and protocol.
+  if (!allowed && origin && process.env.NODE_ENV === 'development') {
+    try {
+      const source = new URL(origin);
+      const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
+      allowed =
+        source.origin === origin &&
+        loopback.has(source.hostname) &&
+        loopback.has(expected.hostname) &&
+        source.port === expected.port &&
+        source.protocol === expected.protocol;
+    } catch {}
+  }
+  if (!allowed) throw new HttpError(403, 'Origem não autorizada.');
 }
 export async function rateLimit(request: Request, scope: string, limit = 30, windowMs = 60000) {
   // Trust only the hosting platform header in production; local callers share one bucket.

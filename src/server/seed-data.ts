@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Catalog, Settings } from '../lib/types';
 import { DEFAULT_WHATSAPP } from '../lib/whatsapp';
+import { DEFAULT_META_PIXEL_ID } from '../lib/tracking-config';
 const rows: [string, string, (number | null)[]][] = [
   ['abacaxi', 'Abacaxi', [null, 699, 2049, 3999, 8499]],
   ['abacaxi-hortela', 'Abacaxi com Hortelã', [null, 699, 2049, 3999, 8499]],
@@ -176,6 +177,11 @@ export function seedSettings(): Settings {
         'Do encontro entre amigos à confraternização da sua empresa, da ceia de Natal à virada do ano. Celebre com quem importa e surpreenda seus convidados com os sucos naturais da Casa de Sucos Mix.',
       finalHeadline: 'Os melhores momentos do ano merecem um sabor especial.',
     },
-    analytics: { ga4: '', metaPixel: '', capi: false, confirmedConversion: false },
+    analytics: {
+      ga4: '',
+      metaPixel: DEFAULT_META_PIXEL_ID,
+      capi: false,
+      confirmedConversion: false,
+    },
   };
 }

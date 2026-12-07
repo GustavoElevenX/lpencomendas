@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { Catalog, Event, Order, Settings, Status } from '@/lib/types';
 import { statuses, occasions, formatVolume, sizeLabel, sugarLabel } from '@/lib/types';
+import { paymentLabels } from '@/lib/payment';
 import { metrics, commercialIntelligence, production } from '@/lib/analytics';
 import { whatsappMessage, whatsappLink } from '@/lib/whatsapp';
 import { api } from '@/lib/client-api';
@@ -722,6 +723,8 @@ function OrderDetail({
           </dd>
           <dt>Observações do cliente</dt>
           <dd>{o.schedule.notes || 'Nenhuma'}</dd>
+          <dt>Forma de pagamento escolhida</dt>
+          <dd>{o.paymentMethod ? paymentLabels[o.paymentMethod] : 'Não informada'}</dd>
           <dt>Origem / campanha</dt>
           <dd>
             {o.attribution.utm_source || 'Direto / sem consentimento'} ·{' '}
@@ -745,7 +748,7 @@ function OrderDetail({
             </thead>
             <tbody>
               {q.items.map((i) => (
-                <tr key={i.skuId}>
+                <tr key={`${i.skuId}-${i.sugar}`}>
                   <td>
                     {i.name} · {sizeLabel(i.volumeMl)} · {sugarLabel(i.sugar)}
                   </td>

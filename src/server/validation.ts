@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { occasions, eventNames } from '../lib/types';
+import { paymentMethods } from '../lib/payment';
 const text = z
   .string()
   .trim()
@@ -12,7 +13,11 @@ const image = z
   .refine((s) => !s.includes('..'))
   .nullable();
 export const lineSchema = z
-  .object({ skuId: z.string().min(1).max(80), quantity: z.number().int().min(1).max(10000) })
+  .object({
+    skuId: z.string().min(1).max(80),
+    quantity: z.number().int().min(1).max(10000),
+    sugar: z.enum(['with', 'without']).optional(),
+  })
   .strict();
 export const attributionSchema = z
   .object({
@@ -91,6 +96,7 @@ export const orderSchema = z
         document: text,
       })
       .strict(),
+    paymentMethod: z.enum(paymentMethods),
     privacy: z.literal(true),
     website: z.string().max(0).optional(),
     consent: z.boolean(),

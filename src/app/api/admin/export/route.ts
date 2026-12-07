@@ -1,4 +1,5 @@
 import { csv, production } from '@/lib/analytics';
+import { paymentLabels } from '@/lib/payment';
 import { readOrders } from '@/server/repository';
 import { requireAdmin, errorResponse } from '@/server/security';
 export async function GET(request: Request) {
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
           'Total centavos',
           'Ajustado centavos',
           'Status',
+          'Forma de pagamento',
         ],
         ...filtered.map((o) => [
           o.code,
@@ -78,6 +80,7 @@ export async function GET(request: Request) {
           o.quote.totalCents,
           o.quote.adjustedCents,
           o.status,
+          o.paymentMethod ? paymentLabels[o.paymentMethod] : 'Não informada',
         ]),
       ];
     }

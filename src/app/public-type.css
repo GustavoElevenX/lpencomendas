@@ -1,0 +1,277 @@
+.quick-store,
+.builder-shell {
+  font-family: var(--body);
+}
+.quick-store h1,
+.builder-shell h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.quick-store h2,
+.builder-shell h2 {
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.quick-store .quick-package h3 {
+  font-weight: 750;
+}
+.quick-store .quick-tabs button {
+  font-weight: 750;
+}
+.quick-sugar-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.cart-item-info {
+  min-width: 0;
+}
+.cart-item-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cart-item-heading > strong {
+  overflow-wrap: anywhere;
+}
+.cart-item-size {
+  white-space: nowrap;
+  color: #685127;
+  font-variant-numeric: tabular-nums;
+}
+.sugar-choice {
+  min-width: 0;
+  padding: 0;
+  margin: 10px 0 0;
+  border: 0;
+}
+.sugar-choice legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: #685127;
+}
+.sugar-choice legend > span {
+  font-weight: 400;
+}
+.sugar-choice-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sugar-choice-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #b7aa7b;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #382c14;
+  cursor: pointer;
+}
+.sugar-choice-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sugar-choice-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sugar-choice-text svg {
+  flex-shrink: 0;
+  visibility: hidden;
+}
+.sugar-choice-option:has(input:checked) {
+  border-color: var(--primary);
+  background: #fcf0ed;
+  color: #841b28;
+}
+.sugar-choice-option:has(input:checked) .sugar-choice-text {
+  font-weight: 750;
+  color: #841b28;
+}
+.sugar-choice-option:has(input:checked) svg {
+  visibility: visible;
+}
+.sugar-choice-option:has(input:focus-visible) {
+  outline: 3px solid #198064;
+  outline-offset: 3px;
+}
+.sugar-choice-option:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sugar-choice-option:has(input:disabled) input {
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .sugar-choice-option:not(:has(input:disabled)):hover {
+    border-color: var(--primary);
+  }
+}
+.quick-store .quick-summary .cart-line.is-editable {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.quick-store .quick-summary .cart-item-heading > strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.quick-store .quick-summary .cart-line.is-editable .quantity {
+  width: 100%;
+  gap: 8px;
+}
+.quick-store .quick-summary .cart-line.is-editable .quantity button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.quick-store .quick-summary .cart-line.is-editable .quantity button:last-child {
+  margin-left: auto;
+  border-radius: 6px;
+}
+.quick-store .quick-summary .cart-line.is-editable .quantity > span {
+  min-width: 26px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.builder-shell .product-controls {
+  grid-template-columns: minmax(90px, 1fr) minmax(140px, 1.2fr) 72px auto;
+}
+.builder-shell .product-controls .field {
+  min-width: 0;
+}
+.builder-shell .product-controls input,
+.builder-shell .product-controls select {
+  width: 100%;
+}
+.quick-store .quick-selection-intro h2,
+.builder-shell .builder-section-title h2 {
+  color: var(--primary);
+}
+.quick-store .quick-selection-intro > p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.quick-store .quick-deposit-note {
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 16px;
+  max-width: 70ch;
+}
+.quick-deposit-note strong {
+  color: var(--primary);
+  font-weight: 800;
+}
+.payment-section {
+  margin-block: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.payment-section fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.payment-section legend {
+  font-family: var(--heading);
+  font-size: 1.4rem;
+  font-weight: 750;
+  margin-bottom: 14px;
+}
+.payment-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.payment-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 1px solid #c9cdc3;
+  border-radius: 8px;
+  flex: 1;
+  cursor: pointer;
+  font-weight: 650;
+}
+.payment-choice.selected {
+  border-color: var(--primary);
+  background: #fcf0ed;
+  color: var(--primary);
+}
+.payment-choice input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.payment-note {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #fff0bc;
+  color: #382c14;
+}
+.payment-note strong,
+.payment-note span {
+  display: block;
+}
+.payment-note strong {
+  font-weight: 800;
+  line-height: 1.5;
+}
+.payment-note span {
+  font-size: 0.85rem;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+@media (max-width: 650px) {
+  .quick-store .quick-summary .cart-line.is-editable .quantity button {
+    width: 44px;
+    height: 44px;
+  }
+  .builder-shell .cart-line.is-editable {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .builder-shell .cart-line.is-editable .quantity {
+    justify-content: flex-start;
+  }
+  .builder-shell .cart-line.is-editable .quantity button:last-child {
+    margin-left: auto;
+  }
+  .builder-shell .product-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .builder-shell .product-controls .button {
+    grid-column: auto;
+  }
+  .payment-choice {
+    padding-inline: 14px;
+  }
+  .payment-note {
+    padding: 16px;
+  }
+}

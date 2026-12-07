@@ -12,22 +12,21 @@ import {
 } from 'lucide-react';
 import type { Line, OrderInput, PublicCatalog, PublicSettings } from '@/lib/types';
 import { formatVolume, occasions } from '@/lib/types';
-import { mergeLines, orderVolume, sameComposition } from '@/lib/recommendation';
+import {
+  lineKey,
+  mergeLines,
+  orderVolume,
+  replaceLine,
+  sameComposition,
+} from '@/lib/recommendation';
 import { validateSchedule } from '@/lib/scheduling';
 import { api } from '@/lib/client-api';
 import { local as localStorage } from '@/lib/storage';
+import { emptyCart, readCart, type Cart } from '@/lib/cart';
+import { paymentLabels, paymentMethods, depositNotice } from '@/lib/payment';
 import { Brand } from './brand';
 import { ProductPicker, CartItems } from './product-picker';
 import { TrackingProvider, useTracking } from './tracking';
-type Cart = {
-  occasion: string;
-  guests: number | null;
-  items: Line[];
-  packageId: string | null;
-  type: 'pf' | 'pj';
-  key: string;
-  preferences: string[];
-};
 type Initial = {
   occasion?: string;
   guests?: string;
@@ -36,6 +35,7 @@ type Initial = {
   manual?: string;
   customize?: string;
   product?: string;
+  rapido?: string;
 };
 const labels = ['Ocasião', 'Convidados', 'Encomenda', 'Agendamento', 'Contato', 'Revisão'];
 const emptySchedule: OrderInput['schedule'] = {
@@ -61,21 +61,15 @@ function Builder({
   settings: PublicSettings;
   initial: Initial;
 }) {
-  const [cart, setCart] = useState<Cart>({
-    occasion: '',
-    guests: null,
-    items: [],
-    packageId: null,
-    type: 'pf',
-    key: '',
-    preferences: [],
-  });
+  const [cart, setCart] = useState<Cart>(emptyCart);
+  const quick = initial.rapido === '1';
   const [loaded, setLoaded] = useState(false);
-  const [step, setStep] = useState(0);
-  const [furthest, setFurthest] = useState(0);
+  const [step, setStep] = useState(quick ? 3 : 0);
+  const [furthest, setFurthest] = useState(quick ? 3 : 0);
   const [schedule, setSchedule] = useState(emptySchedule);
   const [customer, setCustomer] = useState(emptyCustomer);
   const [privacy, setPrivacy] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<OrderInput['paymentMethod'] | ''>('');
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -93,32 +87,7 @@ function Builder({
   const track = tracking.track;
   const started = useRef(false);
   useEffect(() => {
-    let saved: Partial<Cart> = {};
-    try {
-      const raw = JSON.parse(localStorage.getItem('mix-cart-v1') || 'null');
-      if (
-        raw &&
-        Array.isArray(raw.items) &&
-        raw.items.every(
-          (i: Line) =>
-            typeof i.skuId === 'string' &&
-            Number.isInteger(i.quantity) &&
-            i.quantity > 0 &&
-            i.quantity <= 10000,
-        )
-      )
-        saved = {
-          occasion: typeof raw.occasion === 'string' ? raw.occasion : '',
-          guests: Number.isInteger(raw.guests) && raw.guests > 0 ? raw.guests : null,
-          items: raw.items,
-          packageId: typeof raw.packageId === 'string' ? raw.packageId : null,
-          type: raw.type === 'pj' ? 'pj' : 'pf',
-          key: typeof raw.key === 'string' && /^[0-9a-f-]{36}$/.test(raw.key) ? raw.key : undefined,
-          preferences: Array.isArray(raw.preferences)
-            ? raw.preferences.filter((p: unknown) => typeof p === 'string')
-            : [],
-        };
-    } catch {}
+    const saved = readCart();
     const pack = catalog.packages.find((p) => p.id === initial.package && p.available);
     const sku = initial.product
       ? catalog.skus.find(
@@ -172,14 +141,14 @@ function Builder({
     setCart((c) => ({ ...c, ...update }));
     setError('');
   }
-  function changeItem(skuId: string, quantity: number) {
+  function changeItem(skuId: string, quantity: number, sugar?: Line['sugar']) {
     if (quantity > 10000) return;
     if (reference && fixed) track('package_customized', { packageId: reference.id });
     setCart((c) => ({
       ...c,
       items: quantity
-        ? c.items.map((i) => (i.skuId === skuId ? { ...i, quantity } : i))
-        : c.items.filter((i) => i.skuId !== skuId),
+        ? c.items.map((i) => (lineKey(i) === lineKey({ skuId, sugar }) ? { ...i, quantity } : i))
+        : c.items.filter((i) => lineKey(i) !== lineKey({ skuId, sugar })),
     }));
     if (!quantity) track('product_removed', { skuId });
   }
@@ -231,11 +200,13 @@ function Builder({
         track('order_builder_completed');
       }
       if (step === 3) {
+        if (!cart.items.length) throw new Error('Escolha seus sucos antes de agendar a retirada.');
         validateSchedule(schedule, settings);
         track('scheduling_completed');
         track('checkout_started');
       }
       if (step === 4) {
+        if (!cart.occasion) throw new Error('Selecione a ocasião da sua encomenda.');
         if (customer.name.trim().length < 2) throw new Error('Informe seu nome.');
         if (!/^(55)?[1-9]\d{9,10}$/.test(customer.phone.replace(/\D/g, '')))
           throw new Error('Informe um WhatsApp válido com DDD.');
@@ -259,6 +230,7 @@ function Builder({
     try {
       if (!privacy)
         throw new Error('Confirme que leu o aviso de privacidade para enviar a solicitação.');
+      if (!paymentMethod) throw new Error('Escolha Pix ou cartão como forma de pagamento.');
       const input: OrderInput = {
         idempotencyKey: cart.key,
         occasion: cart.occasion,
@@ -267,6 +239,7 @@ function Builder({
         items: cart.items,
         schedule,
         customer: { ...customer, type: cart.type },
+        paymentMethod,
         privacy,
         website,
         consent: tracking.consent,
@@ -369,30 +342,38 @@ function Builder({
           <ChevronLeft size={16} />
           Voltar à campanha
         </a>
-        <h1>Vamos celebrar do seu jeito.</h1>
-        <p>Um bom encontro começa com uma boa escolha.</p>
+        <h1>{quick ? 'Vamos combinar sua retirada.' : 'Vamos celebrar do seu jeito.'}</h1>
+        <p>
+          {quick
+            ? 'Seus sabores já estão escolhidos. Agora, só os últimos detalhes.'
+            : 'Um bom encontro começa com uma boa escolha.'}
+        </p>
       </div>
-      <nav className="stepper" aria-label="Etapas da encomenda">
-        {labels.map((label, i) => (
-          <button
-            key={label}
-            disabled={i > furthest}
-            aria-current={step === i ? 'step' : undefined}
-            className={i === step ? 'active' : i < step ? 'done' : ''}
-            onClick={() => {
-              setStep(i);
-              setError('');
-            }}
-          >
-            <span>{i < step ? <Check size={16} /> : i + 1}</span>
-            {label}
-          </button>
-        ))}
+      <nav className={`stepper${quick ? ' quick-stepper' : ''}`} aria-label="Etapas da encomenda">
+        {labels.map((label, i) =>
+          !quick || i >= 3 ? (
+            <button
+              key={label}
+              disabled={i > furthest}
+              aria-current={step === i ? 'step' : undefined}
+              className={i === step ? 'active' : i < step ? 'done' : ''}
+              onClick={() => {
+                setStep(i);
+                setError('');
+              }}
+            >
+              <span>{i < step ? <Check size={16} /> : quick ? i - 2 : i + 1}</span>
+              {quick && i === 3 ? 'Retirada' : label}
+            </button>
+          ) : null,
+        )}
       </nav>
       <div className="builder-grid">
         <section className="builder-content" aria-label={labels[step]}>
           <div className="builder-section-title">
-            <span>Etapa {step + 1} de 6</span>
+            <span>
+              Etapa {quick ? step - 2 : step + 1} de {quick ? 3 : 6}
+            </span>
             <h2>
               {
                 [
@@ -510,7 +491,18 @@ function Builder({
                           : 'Encomenda personalizada'}
                     </span>
                   </div>
-                  <CartItems items={cart.items} catalog={catalog} onChange={changeItem} />
+                  <CartItems
+                    items={cart.items}
+                    catalog={catalog}
+                    onChange={changeItem}
+                    onReplace={(previous, next) => {
+                      try {
+                        editCart({ items: replaceLine(cart.items, previous, next) });
+                      } catch (error) {
+                        setError((error as Error).message);
+                      }
+                    }}
+                  />
                 </>
               ) : (
                 <p className="empty">Seu encontro está esperando os primeiros sabores.</p>
@@ -563,9 +555,15 @@ function Builder({
               <h3 className="picker-heading">Adicione mais sabores</h3>
               <ProductPicker
                 catalog={catalog}
-                onAdd={(skuId, quantity) => {
+                onAdd={(skuId, quantity, sugar) => {
                   if (reference && fixed) track('package_customized', { packageId: reference.id });
-                  setCart((c) => ({ ...c, items: mergeLines([...c.items, { skuId, quantity }]) }));
+                  setCart((c) => ({
+                    ...c,
+                    items: mergeLines([
+                      ...c.items,
+                      { skuId, quantity, ...(sugar ? { sugar } : {}) },
+                    ]),
+                  }));
                   track('product_added', { skuId, quantity });
                   setNotice('Sabor adicionado à sua encomenda.');
                 }}
@@ -645,6 +643,22 @@ function Builder({
           ) : null}
           {step === 4 ? (
             <>
+              {quick ? (
+                <label className="field">
+                  Ocasião da encomenda
+                  <select
+                    value={cart.occasion}
+                    onChange={(e) => editCart({ occasion: e.target.value })}
+                  >
+                    <option value="">Selecione a ocasião</option>
+                    {occasions.map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               <div className="segmented">
                 <button
                   className={cart.type === 'pf' ? 'active' : ''}
@@ -745,6 +759,36 @@ function Builder({
                 <dt>Observações</dt>
                 <dd>{schedule.notes || 'Nenhuma.'}</dd>
               </dl>
+              <section className="payment-section" aria-label="Pagamento e confirmação">
+                <fieldset>
+                  <legend>Como você prefere pagar?</legend>
+                  <div className="payment-choices">
+                    {paymentMethods.map((method) => (
+                      <label
+                        key={method}
+                        className={`payment-choice${paymentMethod === method ? ' selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value={method}
+                          checked={paymentMethod === method}
+                          required
+                          onChange={() => {
+                            setPaymentMethod(method);
+                            setError('');
+                          }}
+                        />
+                        <span>{paymentLabels[method]}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <p className="payment-note">
+                  <strong>{depositNotice}</strong>
+                  <span>A equipe confirma os valores e orienta o pagamento pelo WhatsApp.</span>
+                </p>
+              </section>
               <label className="check-label">
                 <input
                   type="checkbox"
@@ -756,7 +800,7 @@ function Builder({
                   <a href="/privacidade" target="_blank">
                     aviso de privacidade
                   </a>{' '}
-                  e entendi que esta solicitação depende de confirmação comercial.
+                  e entendi que a encomenda depende da confirmação da equipe e do pagamento de 50%.
                 </span>
               </label>
             </>
@@ -767,7 +811,11 @@ function Builder({
             </p>
           ) : null}
           <div className="builder-navigation">
-            {step > 0 ? (
+            {quick && step === 3 ? (
+              <a className="button outline" href="/">
+                Editar sucos
+              </a>
+            ) : step > 0 ? (
               <button
                 className="button outline"
                 onClick={() => {
@@ -842,7 +890,7 @@ function Builder({
         <div>
           <strong>{formatVolume(volume)}</strong>
           <span>
-            {units} embalagens · etapa {step + 1}/6
+            {units} embalagens · etapa {quick ? step - 2 : step + 1}/{quick ? 3 : 6}
           </span>
         </div>
         <button className="button small" onClick={step === 5 ? submit : next} disabled={busy}>
@@ -869,10 +917,8 @@ export function OrderBuilder({
           {
             '--primary': settings.brand.primary,
             '--accent': settings.brand.accent,
-            '--heading':
-              settings.brand.headingFont === 'sans'
-                ? 'DM Sans, sans-serif'
-                : 'Fraunces, Georgia, serif',
+            '--heading': 'Outfit Variable, sans-serif',
+            '--body': 'Manrope Variable, sans-serif',
           } as CSSProperties
         }
       >

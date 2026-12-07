@@ -1,13 +1,32 @@
 import type { Line, PublicCatalog } from './types';
+export function lineKey(line: Pick<Line, 'skuId' | 'sugar'>) {
+  return JSON.stringify([line.skuId, line.sugar || 'unspecified']);
+}
 export function mergeLines(items: Line[]): Line[] {
-  const map = new Map<string, number>();
-  for (const x of items) map.set(x.skuId, (map.get(x.skuId) || 0) + x.quantity);
-  return [...map]
-    .map(([skuId, quantity]) => ({ skuId, quantity }))
-    .sort((a, b) => a.skuId.localeCompare(b.skuId));
+  const map = new Map<string, Line>();
+  for (const x of items) {
+    const key = lineKey(x);
+    map.set(key, {
+      skuId: x.skuId,
+      quantity: (map.get(key)?.quantity || 0) + x.quantity,
+      ...(x.sugar ? { sugar: x.sugar } : {}),
+    });
+  }
+  return [...map.values()].sort((a, b) => lineKey(a).localeCompare(lineKey(b)));
 }
 export function sameComposition(a: Line[], b: Line[]) {
   return JSON.stringify(mergeLines(a)) === JSON.stringify(mergeLines(b));
+}
+export function replaceLine(items: Line[], previous: Line, next: Line) {
+  const updated = mergeLines([
+    ...items.filter((item) => lineKey(item) !== lineKey(previous)),
+    next,
+  ]);
+  if (updated.some((item) => item.quantity > 10000))
+    throw new Error(
+      'A quantidade excede o limite por item. Reduza antes de trocar a opção de açúcar.',
+    );
+  return updated;
 }
 export function orderVolume(items: Line[], skus: PublicCatalog['skus']) {
   const byId = new Map(skus.map((s) => [s.id, s]));
