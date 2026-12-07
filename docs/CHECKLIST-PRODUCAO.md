@@ -10,7 +10,8 @@
 - [ ] Conferir se endereços e contatos cadastrados precisam de atualização.
 - [x] Configurar o WhatsApp central autorizado: +55 98 98523-0503.
 - [ ] Configurar agenda, horários especiais, feriados, bloqueios e encerramento.
-- [ ] Configurar capacidade real diária e regiões/taxas de entrega.
+- [x] Restringir novas encomendas à retirada em unidade validada, sem opção de delivery.
+- [ ] Configurar capacidade real diária.
 - [ ] Substituir todos os placeholders por fotos reais autorizadas e inserir logos oficiais.
 - [ ] Revisar textos, política de privacidade, canal do responsável e retenção de dados.
 - [ ] Treinar equipe para distinguir solicitação, orçamento, pagamento, confirmação e produção.
@@ -25,7 +26,7 @@
 - [ ] Configurar Storage; testar upload, leitura, otimização e alt text de imagens reais.
 - [ ] Conferir que HTML, hidratação, JS e respostas públicas não contêm preços internos ou PII de terceiros.
 - [ ] Reexecutar unitários, integração, E2E e build com o ambiente final.
-- [ ] Testar PF/PJ, entrega/retirada, móvel, leitor de tela/teclado, erros de rede e recuperação de carrinho.
+- [ ] Testar PF/PJ com retirada, móvel, leitor de tela/teclado, erros de rede e recuperação de carrinho.
 - [ ] Confirmar regra de 48 horas no fuso America/Fortaleza e capacidade concorrente em PostgreSQL.
 - [ ] Verificar idempotência, snapshots, auditoria, status e exportação CSV com dados reais controlados.
 - [ ] Homologar GA4/Pixel/CAPI com consentimento; confirmar que clique no WhatsApp não dispara Purchase.

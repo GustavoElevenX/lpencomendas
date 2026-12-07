@@ -25,15 +25,15 @@ O banco SQLite local está em `.data/dezembro-mix.sqlite`. Não contém solicita
 - Precificação em centavos exclusivamente no servidor: preço fixo dos pacotes, personalização, regras de desconto aprováveis, prioridade sem cumulatividade, frete pendente, ajustes e snapshots.
 - Solicitação transacional, código sequencial, idempotência, recibo assinado para registrar clique no WhatsApp, mensagem sem valores e confirmação comercial separada.
 - Administração autenticada: dashboard, funil, filtros, detalhes, contato, orçamento, status, auditoria, inteligência por sabor/tamanho/ocasião/origem/campanha, planejamento e CSV.
-- Catálogo editável, cadastro de produtos e SKUs, pacotes, preços, açúcar, fotos, disponibilidade; agenda, feriados, regiões, taxas, capacidade e PDVs configuráveis.
+- Catálogo editável, cadastro de produtos e SKUs, pacotes, preços, açúcar, fotos, disponibilidade; agenda, feriados, capacidade e PDVs configuráveis.
 - Analytics próprios com consentimento, atribuição sanitizada, eventos deduplicados; GA4 e Pixel opcionais; fila CAPI e envio explícito apenas para vendas confirmadas autorizadas.
 - Validação com Zod, acesso administrativo no servidor, cookies HttpOnly, proteção de origem, rate limiting persistente, limite de payload, honeypot, RLS PostgreSQL, SEO e fontes locais.
 
 ## Configuração comercial inicial
 
-Os preços de referência de 2025 estão cadastrados, **pendentes de aprovação**. Descontos estão inativos e não aprovados. Cohama, Vinhais, Golden e Cohatrac estão habilitadas para solicitações de retirada. As fotos fornecidas e a logo oficial já estão integradas. O WhatsApp central autorizado é **+55 98 98523-0503**: ao salvar a solicitação, o site abre o contato com o resumo preenchido para o cliente revisar e enviar. Horários, taxas, capacidade e encerramento precisam ser configurados pela equipe.
+Os preços de referência de 2025 estão cadastrados, **pendentes de aprovação**. Descontos estão inativos e não aprovados. Cohama, Vinhais, Golden e Cohatrac estão habilitadas para solicitações de retirada. As fotos fornecidas e a logo oficial já estão integradas. O WhatsApp central autorizado é **+55 98 98523-0503**: ao salvar a solicitação, o site abre o contato com o resumo preenchido para o cliente revisar e enviar. Horários, capacidade e encerramento precisam ser configurados pela equipe.
 
-Solicitações de entrega podem ser recebidas com endereço livre se a região ainda não foi configurada; o frete fica pendente e a equipe precisa confirmar atendimento. Sem horários cadastrados, o cliente informa um horário solicitado, explicitamente sujeito à confirmação. Para restringir dias, cadastre intervalos ou uma lista vazia `[]` no dia correspondente.
+Novas encomendas são somente para retirada em uma unidade ativa e aprovada. Não há opção de delivery nem coleta de endereço de entrega no formulário; a API também rejeita essa modalidade. O resumo enviado ao WhatsApp inclui a unidade escolhida e seu endereço. Pedidos antigos mantêm seu histórico. Sem horários cadastrados, o cliente informa um horário solicitado, explicitamente sujeito à confirmação. Para restringir dias, cadastre intervalos ou uma lista vazia `[]` no dia correspondente.
 
 No painel, configure e aprove os dados reais. Não marque informações como verificadas sem conferência. Não é necessário editar código para trocar fotos, textos principais ou parâmetros comerciais.
 

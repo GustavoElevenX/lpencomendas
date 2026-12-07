@@ -37,12 +37,8 @@ const faq = [
     'Pelo menos 48 horas corridas. Data, horário e disponibilidade dependem da confirmação da equipe.',
   ],
   [
-    'Posso solicitar entrega?',
-    'Sim. Informe o endereço; a equipe confirmará a região atendida e a taxa de entrega.',
-  ],
-  [
-    'Posso retirar em uma loja?',
-    'Sim, nas unidades disponibilizadas e validadas pela equipe durante o agendamento.',
+    'Onde retiro minha encomenda?',
+    'As encomendas são somente para retirada. Escolha uma das unidades disponíveis no agendamento; a equipe confirmará a data e o horário pelo WhatsApp.',
   ],
   [
     'Empresas podem encomendar?',
@@ -126,7 +122,7 @@ export default async function Home() {
             <div className="container">
               <span>Encomendas personalizadas</span>
               <span>Para pessoas e empresas</span>
-              <span>Entrega ou retirada</span>
+              <span>Retirada nas unidades</span>
               <span>48h de antecedência</span>
             </div>
           </div>

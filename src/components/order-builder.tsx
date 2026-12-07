@@ -232,11 +232,6 @@ function Builder({
       }
       if (step === 3) {
         validateSchedule(schedule, settings);
-        if (
-          schedule.mode === 'delivery' &&
-          (!schedule.street.trim() || !schedule.number.trim() || !schedule.district.trim())
-        )
-          throw new Error('Informe rua, número e bairro para a entrega.');
         track('scheduling_completed');
         track('checkout_started');
       }
@@ -312,17 +307,6 @@ function Builder({
       setNotice('Selecione o resumo abaixo e copie manualmente.');
     }
   }
-  const scheduleField = (key: keyof typeof schedule, label: string, required = false) => (
-    <label className="field" key={key}>
-      {label}
-      <input
-        value={schedule[key]}
-        required={required}
-        maxLength={key === 'notes' ? 1000 : 200}
-        onChange={(e) => setSchedule((s) => ({ ...s, [key]: e.target.value }))}
-      />
-    </label>
-  );
   if (!loaded)
     return (
       <main id="conteudo" className="container loading">
@@ -590,20 +574,9 @@ function Builder({
           ) : null}
           {step === 3 ? (
             <>
-              <div className="segmented">
-                <button
-                  className={schedule.mode === 'pickup' ? 'active' : ''}
-                  onClick={() => setSchedule((s) => ({ ...s, mode: 'pickup' }))}
-                >
-                  Retirada no PDV
-                </button>
-                <button
-                  className={schedule.mode === 'delivery' ? 'active' : ''}
-                  onClick={() => setSchedule((s) => ({ ...s, mode: 'delivery' }))}
-                >
-                  Receber por entrega
-                </button>
-              </div>
+              <p>
+                Retire sua encomenda em uma de nossas unidades. Escolha a loja, a data e o horário.
+              </p>
               <div className="form-grid">
                 <label className="field">
                   Data solicitada
@@ -628,57 +601,29 @@ function Builder({
                   />
                 </label>
               </div>
-              {schedule.mode === 'pickup' ? (
-                <>
-                  <label className="field">
-                    Unidade para retirada
-                    <select
-                      value={schedule.storeId}
-                      onChange={(e) => setSchedule((s) => ({ ...s, storeId: e.target.value }))}
-                    >
-                      <option value="">Selecione a unidade</option>
-                      {settings.stores.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {!settings.stores.length ? (
-                    <p className="info-note">
-                      As unidades aguardam validação da equipe para receber solicitações de
-                      retirada. Você pode escolher entrega.
-                    </p>
-                  ) : (
-                    <p className="subtle">
-                      {settings.stores.find((s) => s.id === schedule.storeId)?.address}
-                    </p>
-                  )}
-                </>
+              <label className="field">
+                Unidade para retirada
+                <select
+                  value={schedule.storeId}
+                  required
+                  onChange={(e) => setSchedule((s) => ({ ...s, storeId: e.target.value }))}
+                >
+                  <option value="">Selecione a unidade</option>
+                  {settings.stores.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!settings.stores.length ? (
+                <p className="info-note">
+                  As unidades aguardam validação da equipe para receber solicitações de retirada.
+                </p>
               ) : (
-                <div className="form-grid">
-                  {scheduleField('cep', 'CEP')}
-                  {scheduleField('street', 'Rua', true)}
-                  {scheduleField('number', 'Número', true)}
-                  {settings.deliveryDistricts.length ? (
-                    <label className="field">
-                      Bairro
-                      <select
-                        value={schedule.district}
-                        onChange={(e) => setSchedule((s) => ({ ...s, district: e.target.value }))}
-                      >
-                        <option value="">Selecione o bairro</option>
-                        {settings.deliveryDistricts.map((d) => (
-                          <option key={d}>{d}</option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : (
-                    scheduleField('district', 'Bairro', true)
-                  )}
-                  {scheduleField('complement', 'Complemento')}
-                  {scheduleField('reference', 'Referência')}
-                </div>
+                <p className="subtle">
+                  {settings.stores.find((s) => s.id === schedule.storeId)?.address}
+                </p>
               )}
               <label className="field">
                 Observações
@@ -790,12 +735,8 @@ function Builder({
                 <dd>
                   {schedule.date.split('-').reverse().join('/')} às {schedule.time}
                 </dd>
-                <dt>Recebimento</dt>
-                <dd>
-                  {schedule.mode === 'pickup'
-                    ? `Retirada — ${settings.stores.find((s) => s.id === schedule.storeId)?.name}`
-                    : `Entrega — ${schedule.street}, ${schedule.number}, ${schedule.district}`}
-                </dd>
+                <dt>Retirada</dt>
+                <dd>{settings.stores.find((s) => s.id === schedule.storeId)?.name}</dd>
                 <dt>Contato</dt>
                 <dd>
                   {customer.name} · {customer.phone}

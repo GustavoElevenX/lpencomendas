@@ -39,7 +39,7 @@ Cada solicitação preserva nomes, volumes, açúcar e preços unitários, compo
 
 ## Agendamento
 
-Datas locais são convertidas com offset de São Luís (`America/Fortaleza`, UTC−03:00) e comparadas em milissegundos. O mínimo é de 48 horas corridas, mesmo se a configuração tentar reduzi-lo. Validação ocorre no cliente e no servidor. Horário final dos intervalos é exclusivo. Feriados ficam bloqueados salvo horário especial explícito. Datas bloqueadas prevalecem. Retirada exige PDV ativo e aprovado. Regiões de entrega, quando cadastradas, restringem bairros.
+Datas locais são convertidas com offset de São Luís (`America/Fortaleza`, UTC−03:00) e comparadas em milissegundos. O mínimo é de 48 horas corridas, mesmo se a configuração tentar reduzi-lo. Validação ocorre no cliente e no servidor. Horário final dos intervalos é exclusivo. Feriados ficam bloqueados salvo horário especial explícito. Datas bloqueadas prevalecem. Novas encomendas aceitam somente retirada, com PDV ativo e aprovado obrigatório; a validação da API e o serviço de criação rejeitam delivery. Os tipos, orçamentos e resumos ainda representam entregas históricas para preservar pedidos existentes.
 
 Capacidade é configurada em ml por data e considera somente status confirmados/produção. Receber uma solicitação não reserva capacidade. A confirmação revalida a capacidade dentro da transação. A produção separa solicitações pendentes da demanda efetiva.
 

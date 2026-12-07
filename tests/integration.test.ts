@@ -23,6 +23,7 @@ import {
 } from '../src/server/orders';
 import { hashPassword, verifyPassword, verifySession, signSession } from '../src/server/security';
 import type { OrderInput } from '../src/lib/types';
+import { orderSchema } from '../src/server/validation';
 import { dispatchConversions, conversionStatus } from '../src/server/conversions';
 const directory = mkdtempSync(join(tmpdir(), 'mix-integration-'));
 process.env.LOCAL_DB_PATH = join(directory, 'test.sqlite');
@@ -45,14 +46,14 @@ function input(): OrderInput {
       { skuId: 'goiaba-2000', quantity: 1 },
     ],
     schedule: {
-      mode: 'delivery',
+      mode: 'pickup',
       date: '2026-12-20',
       time: '16:00',
-      storeId: '',
-      cep: '65000-000',
-      street: 'Rua de Teste',
-      number: '1',
-      district: 'Cohama',
+      storeId: 'cohama',
+      cep: '',
+      street: '',
+      number: '',
+      district: '',
       complement: '',
       reference: '',
       notes: '',
@@ -90,7 +91,8 @@ test('banco, seed, solicitação, idempotência, snapshot, atendimento e auditor
   assert.equal(first.code, 'DMX-000001');
   assert.equal((await readOrders()).length, 1);
   assert.equal(first.status, 'Solicitação recebida');
-  assert.equal(first.quote.partial, true);
+  assert.equal(first.quote.partial, false);
+  assert.equal(first.quote.deliveryCents, 0);
   assert.equal(first.volumeMl, 14000);
   const events = await readEvents();
   assert.equal(events.filter((e) => e.name === 'order_submitted').length, 1);
@@ -120,9 +122,7 @@ test('banco, seed, solicitação, idempotência, snapshot, atendimento e auditor
   const approved = await readSettings();
   approved.pricingApproved = true;
   await saveSettings(approved, 'test-admin');
-  await assert.rejects(() =>
-    updateOrder(first.id, { status: 'Confirmado', approveQuote: true }, 'test-admin'),
-  );
+  await assert.rejects(() => updateOrder(first.id, { status: 'Confirmado' }, 'test-admin'));
   const confirmed = await updateOrder(
     first.id,
     {
@@ -154,6 +154,26 @@ test('banco, seed, solicitação, idempotência, snapshot, atendimento e auditor
   await saveSettings(capacity, 'test-admin');
   await assert.rejects(() => submitOrder(input(), now), /capacidade/);
 });
+test('novas solicitações exigem retirada em unidade válida e rejeitam delivery sem salvar', async () => {
+  const count = (await readOrders()).length;
+  const request = input();
+  request.schedule.date = '2026-12-22';
+  assert(orderSchema.safeParse(request).success);
+  request.schedule.mode = 'delivery';
+  request.schedule.street = 'Rua de Teste';
+  request.schedule.number = '1';
+  request.schedule.district = 'Cohama';
+  assert(!orderSchema.safeParse(request).success);
+  await assert.rejects(() => submitOrder(request, now), /somente para retirada/);
+  request.schedule.mode = 'pickup';
+  request.schedule.storeId = '';
+  assert(!orderSchema.safeParse(request).success);
+  await assert.rejects(() => submitOrder(request, now), /unidade/);
+  request.schedule.storeId = 'unidade-inexistente';
+  await assert.rejects(() => submitOrder(request, now), /unidade/);
+  assert.equal((await readOrders()).length, count);
+});
+
 test('retirada persiste a unidade escolhida nas quatro lojas habilitadas', async () => {
   const settings = await readSettings();
   for (const store of settings.stores) {

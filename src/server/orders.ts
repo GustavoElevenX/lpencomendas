@@ -51,22 +51,17 @@ export async function submitOrder(input: OrderInput, now = new Date()) {
         throw new HttpError(409, 'Chave de solicitação já utilizada. Reinicie a encomenda.');
       return old;
     }
+    if (input.schedule.mode !== 'pickup')
+      throw new HttpError(
+        400,
+        'As encomendas estão disponíveis somente para retirada nas unidades.',
+      );
     const [catalog, settings] = await Promise.all([readCatalog(c), readSettings(c)]);
     if (input.guests && input.guests > settings.maxGuests)
       throw new Error('A quantidade excede o limite de convidados.');
     if (settings.requireDocument && !input.customer.document)
       throw new Error('Informe o documento solicitado.');
     validateSchedule(input.schedule, settings, now);
-    if (
-      input.schedule.mode === 'delivery' &&
-      settings.deliveryRegions.length &&
-      !settings.deliveryRegions.some(
-        (r) =>
-          r.district.toLocaleLowerCase('pt-BR') ===
-          input.schedule.district.toLocaleLowerCase('pt-BR'),
-      )
-    )
-      throw new Error('O bairro não está na região de entrega configurada.');
     const quote = priceOrder(
       catalog,
       settings,

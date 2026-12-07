@@ -40,6 +40,8 @@ test('campanha desktop/mobile, calculadora, catálogo e privacidade de preços',
   );
   await page.getByRole('button', { name: 'Só essenciais' }).click();
   await expect(page.locator('body')).not.toContainText('R$');
+  await expect(page.locator('body')).not.toContainText('Entrega ou retirada');
+  await expect(page.locator('body')).toContainText('Retirada nas unidades');
   await page.locator('#calculadora input').fill('37');
   await expect(page.locator('.calc-result')).toContainText('14,8 L');
   await page.getByRole('button', { name: 'Conhecer os 16 sabores' }).click();
@@ -133,12 +135,22 @@ test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento',
     .locator('.builder-navigation')
     .getByRole('button', { name: 'Continuar', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Receber por entrega' }).click();
+  await expect(page.getByRole('button', { name: 'Receber por entrega' })).toHaveCount(0);
+  await expect(page.getByLabel('Rua', { exact: true })).toHaveCount(0);
   await page.getByLabel('Data solicitada').fill(eventDate);
   await page.getByLabel('Horário solicitado').fill('16:00');
-  await page.getByLabel('Rua', { exact: true }).fill('Rua de Teste E2E');
-  await page.getByLabel('Número', { exact: true }).fill('25');
-  await page.getByLabel('Bairro', { exact: true }).fill('Cohama');
+  await page
+    .locator('.builder-navigation')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
+  await expect(page.getByRole('region', { name: 'Agendamento' }).getByRole('alert')).toContainText(
+    'Selecione uma unidade',
+  );
+  await page.getByLabel('Unidade para retirada').selectOption('calhau');
+  await expect(
+    page.getByText('Golden Shopping, Subsolo Aquário 2.', { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: join(tmpdir(), 'dezembro-mix-qa', 'pickup-desktop.png') });
   await page
     .locator('.builder-navigation')
     .getByRole('button', { name: 'Continuar', exact: true })
@@ -147,7 +159,6 @@ test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento',
   await page.getByLabel('WhatsApp com DDD').fill('98999999999');
   const storage = await page.evaluate(() => JSON.stringify(localStorage));
   expect(storage).not.toContain('98999999999');
-  expect(storage).not.toContain('Rua de Teste E2E');
   expect(storage).not.toContain('Cliente Teste E2E');
   await page
     .locator('.builder-navigation')
@@ -163,7 +174,23 @@ test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento',
     .locator('.builder-navigation')
     .getByRole('button', { name: 'Salvar e abrir WhatsApp' })
     .click();
-  const result = await (await saved).json();
+  const savedResponse = await saved;
+  const result = await savedResponse.json();
+  const rejected = await page.request.post('/api/orders', {
+    headers,
+    data: {
+      ...savedResponse.request().postDataJSON(),
+      idempotencyKey: crypto.randomUUID(),
+      schedule: {
+        ...savedResponse.request().postDataJSON().schedule,
+        mode: 'delivery',
+        street: 'Rua de Teste',
+        number: '1',
+        district: 'Cohama',
+      },
+    },
+  });
+  expect(rejected.status()).toBe(400);
   orderCode = result.code;
   expect(orderCode).toMatch(/^DMX-\d{6}$/);
   expect(result.whatsappUrl).toContain('https://wa.me/5598985230503');
@@ -181,8 +208,9 @@ test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento',
     'Volume total: 14 L',
     'Total de embalagens: 4',
     'Horário: 16:00',
-    'Modalidade: Entrega',
-    'Rua de Teste E2E, 25 — Cohama',
+    'Modalidade: Retirada',
+    'Unidade: Golden',
+    'Endereço da unidade: Golden Shopping, Subsolo Aquário 2.',
   ])
     expect(result.message).toContain(value);
   expect(errors).toEqual([]);
@@ -215,10 +243,14 @@ test('carrinho recupera sabores, montagem manual admite apenas 200 ml e PJ', asy
     .locator('.builder-navigation')
     .getByRole('button', { name: 'Continuar', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Retirada no PDV' }).click();
+  await expect(page.getByRole('button', { name: 'Receber por entrega' })).toHaveCount(0);
   await page.getByLabel('Data solicitada').fill(eventDate);
   await page.getByLabel('Horário solicitado').fill('15:00');
   await page.getByLabel('Unidade para retirada').selectOption('cohama');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  await page.screenshot({ path: join(tmpdir(), 'dezembro-mix-qa', 'pickup-mobile.png') });
   await page
     .locator('.builder-navigation')
     .getByRole('button', { name: 'Continuar', exact: true })

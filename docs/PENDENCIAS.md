@@ -25,7 +25,7 @@ Upload pelo painel retorna caminho `/assets/uploads/...`; copie para o campo cor
 - Sabores/tamanhos disponíveis; opções com/sem açúcar e respectivos preços.
 - Cohama, Vinhais, Golden e Cohatrac foram habilitadas para retirada a pedido da responsável. Golden mantém o identificador interno `calhau` para preservar referências existentes. Endereços e contatos permanecem os cadastrados; revisar eventuais atualizações.
 - Horários, feriados, datas bloqueadas e horários especiais.
-- Regiões e taxas de entrega; capacidade diária em ml; encerramento da campanha.
+- Capacidade diária em ml; encerramento da campanha. Novas encomendas aceitam somente retirada.
 - Necessidade comercial de CPF/CNPJ; responsável e canal de privacidade; política de retenção.
 - Credenciais de hospedagem/banco/Auth/Storage e IDs de campanhas, se utilizados.
 

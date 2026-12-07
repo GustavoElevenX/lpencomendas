@@ -1,9 +1,10 @@
 # Validação atual — 07/12/2026
 
 - WhatsApp central autorizado: +55 98 98523-0503, configurado também no banco usado pelo site.
-- O botão final salva a solicitação e abre automaticamente o contato com o resumo preenchido. O resumo inclui código, cliente/contato, empresa quando aplicável, ocasião, convidados, tipo de combinação, sabores, açúcar, tamanhos, quantidades, volume, rendimento, agendamento, modalidade, endereço/unidade e observações. Os valores internos continuam restritos à equipe.
-- `npm test`: 53 testes aprovados. `npm run typecheck` e `npm run build`: aprovados.
-- `npm run test:e2e`: seis cenários aprovados, incluindo redirecionamento de entrega PF e retirada PJ no celular. As navegações para `wa.me` foram interceptadas pelo teste, que verificou o número e o texto completo; nenhuma mensagem foi enviada ao WhatsApp.
+- Novas encomendas aceitam somente retirada. O formulário exige uma das quatro unidades habilitadas e não oferece delivery ou endereço de entrega. A API rejeita tentativas de criar entregas, e pedidos existentes mantêm seu histórico.
+- O botão final salva a solicitação e abre automaticamente o contato com o resumo preenchido. O resumo inclui código, cliente/contato, empresa quando aplicável, ocasião, convidados, tipo de combinação, sabores, açúcar, tamanhos, quantidades, volume, rendimento, agendamento, unidade de retirada, endereço da unidade e observações. Os valores internos continuam restritos à equipe.
+- `npm test`: 54 testes aprovados. `npm run typecheck` e `npm run build`: aprovados.
+- `npm run test:e2e`: seis cenários aprovados, incluindo retirada PF em Golden e retirada PJ em Cohama no celular, bloqueio de unidade vazia e rejeição de delivery pela API. As navegações para `wa.me` foram interceptadas pelo teste, que verificou o número e o texto completo; nenhuma mensagem foi enviada ao WhatsApp.
 
 ## Verificação anterior — 04/12/2026
 

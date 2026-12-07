@@ -62,10 +62,10 @@ export const orderSchema = z
     items: z.array(lineSchema).min(1).max(200),
     schedule: z
       .object({
-        mode: z.enum(['pickup', 'delivery']),
+        mode: z.literal('pickup'),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         time: z.string().regex(/^\d{2}:\d{2}$/),
-        storeId: text,
+        storeId: text.pipe(z.string().min(1, 'Selecione uma unidade para retirada.')),
         cep: text,
         street: text,
         number: text,
@@ -112,11 +112,6 @@ export const orderSchema = z
         message: 'Documento inválido.',
         path: ['customer', 'document'],
       });
-    if (
-      v.schedule.mode === 'delivery' &&
-      (!v.schedule.street || !v.schedule.number || !v.schedule.district)
-    )
-      ctx.addIssue({ code: 'custom', message: 'Informe o endereço completo.', path: ['schedule'] });
   });
 export const catalogSchema = z
   .object({

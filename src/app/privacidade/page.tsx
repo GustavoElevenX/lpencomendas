@@ -13,12 +13,12 @@ export default function Privacy() {
         <h1>Seus dados, com cuidado.</h1>
         <p>
           Esta central recebe solicitações de encomendas da Casa de Sucos Mix, em São Luís.
-          Coletamos nome, WhatsApp e, quando aplicável, empresa, endereço de entrega e documento
-          solicitado pela equipe.
+          Coletamos nome, WhatsApp, unidade e agendamento de retirada e, quando aplicável, empresa e
+          documento solicitado pela equipe.
         </p>
         <h2>Para que usamos os dados</h2>
         <p>
-          Para atender à sua solicitação, elaborar orçamento, combinar recebimento e organizar
+          Para atender à sua solicitação, elaborar orçamento, combinar a retirada e organizar
           produção. A solicitação não confirma uma venda nem reserva automaticamente a data.
         </p>
         <h2>O que fica no seu navegador</h2>
