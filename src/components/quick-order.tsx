@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, ChevronDown, Minus, Plus, Search, ShoppingBag } from 'lucide-react';
 import type { Line, Product, PublicCatalog, PublicSettings, PublicSku } from '@/lib/types';
-import { formatVolume, sizeLabel, sugarLabel } from '@/lib/types';
+import { formatVolume, sizeLabel } from '@/lib/types';
 import { lineKey, orderVolume, replaceLine, sameComposition } from '@/lib/recommendation';
 import { emptyCart, readCart, type Cart } from '@/lib/cart';
 import { local } from '@/lib/storage';
@@ -13,6 +13,7 @@ import { Media } from './media';
 import { CartItems } from './product-picker';
 import { useTracking } from './tracking';
 import { useSugarSelection } from './use-sugar-selection';
+import { SugarChoice } from './sugar-choice';
 
 function FlavorChoice({
   product,
@@ -37,18 +38,19 @@ function FlavorChoice({
         <Media
           src={current?.image || product.image}
           alt={`Suco de ${product.name}`}
-          sizes="(max-width: 650px) 72px, 90px"
+          sizes="(max-width: 650px) 160px, 76px"
         />
       ) : (
         <div className="quick-flavor-no-photo">{product.name}</div>
       )}
       <div className="quick-flavor-content">
         <h3>{product.name}</h3>
-        <label className="sr-only" htmlFor={`size-${product.id}`}>
-          Embalagem de {product.name}
+        <label className="quick-size-label" htmlFor={`size-${product.id}`}>
+          Tamanho<span className="sr-only"> da embalagem de {product.name}</span>
         </label>
         <select
           id={`size-${product.id}`}
+          aria-label={`Embalagem de ${product.name}`}
           value={selection.volume ?? ''}
           disabled={!selection.volumes.length}
           onChange={(e) => selection.setVolume(Number(e.target.value))}
@@ -60,23 +62,15 @@ function FlavorChoice({
             </option>
           ))}
         </select>
-        <label className="quick-sugar-label" htmlFor={`sugar-${product.id}`}>
-          Açúcar
-        </label>
-        <select
-          id={`sugar-${product.id}`}
-          value={selection.selected?.sugar || ''}
-          disabled={!selection.choices.length}
-          onChange={(e) => selection.setSugar(e.target.value as NonNullable<Line['sugar']>)}
-          aria-label={`Açúcar de ${product.name}`}
-        >
-          <option value="">Selecione</option>
-          {selection.choices.map((choice) => (
-            <option key={choice.sugar} value={choice.sugar}>
-              {sugarLabel(choice.sugar)}
-            </option>
-          ))}
-        </select>
+      </div>
+      <SugarChoice
+        label={`Açúcar de ${product.name}`}
+        appearance="catalog"
+        value={selection.selected?.sugar}
+        available={selection.choices.map((choice) => choice.sugar)}
+        onChange={selection.setSugar}
+      />
+      <div className="quick-flavor-action">
         {quantity ? (
           <div className="quick-quantity">
             <button
@@ -85,7 +79,9 @@ function FlavorChoice({
             >
               <Minus size={16} />
             </button>
-            <span aria-live="polite">{quantity}</span>
+            <span aria-live="polite">
+              {quantity} <span className="sr-only">no pedido</span>
+            </span>
             <button
               aria-label={`Aumentar ${product.name}`}
               disabled={quantity >= 10000}
@@ -101,7 +97,12 @@ function FlavorChoice({
             onClick={() => current && onChange(current.id, 1, selection.requestSugar)}
             aria-label={`Adicionar ${product.name}`}
           >
-            <Plus size={16} /> {selection.volumes.length ? 'Adicionar' : 'Indisponível'}
+            {current ? <Plus size={16} /> : null}
+            {!selection.volumes.length
+              ? 'Indisponível'
+              : current
+                ? 'Adicionar'
+                : 'Escolha o açúcar'}
           </button>
         )}
       </div>

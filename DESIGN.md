@@ -301,3 +301,7 @@ A revisão final destaca a entrada de 50% para confirmar a encomenda e exige a p
 ### Escolha de açúcar no resumo
 
 O resumo editável usa duas opções de rádio visíveis, com e sem açúcar, em lugar do seletor nativo. A seleção combina borda, cor e marca de confirmação; foco de teclado continua visível, e opções indisponíveis ficam desabilitadas. Nome e tamanho aparecem uma vez no cabeçalho do item, e a remoção fica separada dos controles de quantidade. Em telas pequenas, as opções têm pelo menos 44px de altura. A navegação por setas preserva o foco mesmo quando a linha muda de opção ou é agrupada com outra linha igual.
+
+### Escolha de açúcar nos cards de sabores
+
+Na LP curta, foto, nome e tamanho formam o primeiro grupo; as opções de açúcar ficam visíveis logo abaixo, usando o mesmo componente do resumo. A seleção é explícita: nenhuma opção vem marcada. Antes da escolha, o botão informa “Escolha o açúcar”; depois, “Adicionar” ganha a cor primária e se transforma em controle de quantidade quando o item entra no pedido. As opções têm alvos de pelo menos 44px e ficam empilhadas nas colunas estreitas do celular para manter os textos legíveis. A seleção mantém separados os itens com e sem açúcar.

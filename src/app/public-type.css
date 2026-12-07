@@ -18,12 +18,6 @@
 .quick-store .quick-tabs button {
   font-weight: 750;
 }
-.quick-sugar-label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 0.75rem;
-  font-weight: 650;
-}
 .cart-item-info {
   min-width: 0;
 }
@@ -119,6 +113,19 @@
 }
 .sugar-choice-option:has(input:disabled) input {
   cursor: not-allowed;
+}
+.sugar-choice--catalog legend {
+  color: var(--muted);
+}
+.sugar-choice--catalog .sugar-choice-option {
+  border-color: #c9cdc3;
+  background: var(--paper);
+  color: var(--ink);
+}
+.sugar-choice--catalog .sugar-choice-option:has(input:checked) {
+  border-color: var(--primary);
+  background: #fcf0ed;
+  color: #841b28;
 }
 @media (hover: hover) {
   .sugar-choice-option:not(:has(input:disabled)):hover {

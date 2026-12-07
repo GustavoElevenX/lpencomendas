@@ -10,16 +10,20 @@ export function SugarChoice({
   value,
   available,
   onChange,
+  appearance = 'summary',
 }: {
   label: string;
   value?: Sugar;
   available: Sugar[];
   onChange: (value: Sugar) => void;
+  appearance?: 'summary' | 'catalog';
 }) {
   const name = useId();
   return (
-    <fieldset className="sugar-choice" aria-label={label}>
-      <legend>Açúcar{!value ? <span> · escolha uma opção</span> : null}</legend>
+    <fieldset className={`sugar-choice sugar-choice--${appearance}`} aria-label={label}>
+      <legend>
+        Açúcar{!value && appearance === 'summary' ? <span> · escolha uma opção</span> : null}
+      </legend>
       <div className="sugar-choice-options">
         {(['with', 'without'] as const).map((option) => (
           <label

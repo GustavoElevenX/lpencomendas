@@ -333,7 +333,8 @@ test('admin: autenticar, localizar orçamento, confirmar venda e exportar produ�
   await expect(page).toHaveURL(/\/admin\/login/);
   await page.getByLabel('Senha', { exact: true }).fill('E2E-Only-Password-2026!');
   const loginResponse = page.waitForResponse(
-    (response) => response.url().endsWith('/api/admin/login') && response.request().method() === 'POST',
+    (response) =>
+      response.url().endsWith('/api/admin/login') && response.request().method() === 'POST',
   );
   await page.getByRole('button', { name: 'Entrar na central' }).click();
   expect((await loginResponse).status()).toBe(200);
@@ -537,11 +538,19 @@ test('LP curta: seleção imediata, pacotes, sugestão e retirada até o WhatsAp
   await expect(
     laranja.getByRole('button', { name: 'Adicionar Laranja', exact: true }),
   ).toBeDisabled();
-  await laranja.getByLabel('Açúcar de Laranja').selectOption('with');
+  const laranjaSugar = laranja.getByRole('group', { name: 'Açúcar de Laranja', exact: true });
+  await expect(laranjaSugar.getByRole('radio')).toHaveCount(2);
+  await expect(laranja.getByRole('button', { name: 'Adicionar Laranja', exact: true })).toHaveText(
+    'Escolha o açúcar',
+  );
+  await laranjaSugar.getByRole('radio', { name: 'Com açúcar', exact: true }).check();
+  await expect(laranjaSugar.getByRole('radio', { name: 'Com açúcar', exact: true })).toBeChecked();
   await laranja.getByRole('button', { name: 'Adicionar Laranja', exact: true }).click();
   await laranja.getByRole('button', { name: 'Aumentar Laranja', exact: true }).click();
   await expect(summary.locator('.quick-total')).toContainText('2 L');
-  await laranja.getByLabel('Açúcar de Laranja').selectOption('without');
+  await laranjaSugar.getByRole('radio', { name: 'Sem açúcar', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await expect(laranjaSugar.getByRole('radio', { name: 'Sem açúcar', exact: true })).toBeChecked();
   await laranja.getByRole('button', { name: 'Adicionar Laranja', exact: true }).click();
   await expect(summary.locator('.cart-line')).toHaveCount(2);
   await expect(summary).toContainText('Com açúcar');
