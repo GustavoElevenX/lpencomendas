@@ -11,7 +11,7 @@ import {
   settingsSchema,
 } from '../src/server/validation';
 import { cleanAttribution, csv, metrics, production } from '../src/lib/analytics';
-import { whatsappMessage, whatsappLink } from '../src/lib/whatsapp';
+import { DEFAULT_WHATSAPP, whatsappMessage, whatsappLink } from '../src/lib/whatsapp';
 import type { Order, PublicCatalog } from '../src/lib/types';
 const c = seedCatalog();
 const s = seedSettings();
@@ -388,6 +388,62 @@ test('WhatsApp inclui código, sabores e agendamento; nunca preços', () => {
   assert(!/R\$|172,03|17203|94,99/.test(message));
   assert.equal(whatsappLink('', message), null);
   assert(whatsappLink('5598999999999', message)?.startsWith('https://wa.me/5598999999999?text='));
+});
+
+test('WhatsApp autorizado preserva o resumo completo de retirada e os caracteres da mensagem', () => {
+  const order = fixture();
+  order.schedule.notes = 'Sem gelo & manter refrigerado.\nRetirada pelo responsável.';
+  const message = whatsappMessage(order, s.stores);
+  const url = new URL(whatsappLink(DEFAULT_WHATSAPP, message)!);
+  assert.equal(url.pathname, '/5598985230503');
+  assert.equal(url.searchParams.get('text'), message);
+  for (const value of [
+    order.code,
+    order.customer.name,
+    order.customer.phone,
+    order.customer.company,
+    order.occasion,
+    '25 pessoas',
+    'Pacote oficial',
+    '1x Laranja — 5 L — A confirmar',
+    '1x Morangola — 5 L — A confirmar',
+    'Total de embalagens: 2',
+    'Volume total: 10 L',
+    '20/12/2026',
+    '16:00',
+    'Modalidade: Retirada',
+    'Unidade: Cohama',
+    s.stores.find((store) => store.id === 'cohama')!.address,
+    order.schedule.notes,
+  ])
+    assert(message.includes(value), `Resumo sem o campo: ${value}`);
+});
+
+test('WhatsApp inclui endereço completo da entrega e opções de açúcar', () => {
+  const order = fixture();
+  order.schedule = {
+    ...order.schedule,
+    mode: 'delivery',
+    street: 'Rua de Teste',
+    number: '25',
+    district: 'Cohama',
+    cep: '65000-000',
+    complement: 'Sala 2',
+    reference: 'Ao lado da praça',
+  };
+  order.quote.items[0].sugar = 'without';
+  const message = whatsappMessage(order, s.stores);
+  for (const value of [
+    'Modalidade: Entrega',
+    'Rua de Teste, 25 — Cohama',
+    'CEP: 65000-000',
+    'Complemento: Sala 2',
+    'Referência: Ao lado da praça',
+    'Sem açúcar',
+  ])
+    assert(message.includes(value));
+  assert(!message.includes('Unidade:'));
+  assert(!/R\$|priceCents/.test(message));
 });
 test('produção e faturamento excluem solicitações e cancelamentos', () => {
   const pending = fixture();

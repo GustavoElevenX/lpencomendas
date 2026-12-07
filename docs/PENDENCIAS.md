@@ -19,7 +19,7 @@ Upload pelo painel retorna caminho `/assets/uploads/...`; copie para o campo cor
 
 ## Dados comerciais
 
-- Número de WhatsApp central autorizado. Os números dos PDVs não são usados como destino presumido.
+- WhatsApp central autorizado e configurado: +55 98 98523-0503. Ao salvar a solicitação, o site abre esse contato com o resumo completo preenchido; o cliente revisa e envia a mensagem pelo WhatsApp.
 - Preços de 2026 e aprovação dos valores importados de 2025.
 - Elegibilidade, abrangência, prioridade e aprovação dos descontos de referência.
 - Sabores/tamanhos disponíveis; opções com/sem açúcar e respectivos preços.

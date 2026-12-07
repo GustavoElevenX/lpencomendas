@@ -31,7 +31,7 @@ O banco SQLite local está em `.data/dezembro-mix.sqlite`. Não contém solicita
 
 ## Configuração comercial inicial
 
-Os preços de referência de 2025 estão cadastrados, **pendentes de aprovação**. Descontos estão inativos e não aprovados. Cohama, Vinhais, Golden e Cohatrac estão habilitadas para solicitações de retirada. As fotos fornecidas e a logo oficial já estão integradas. Número central, horários, taxas, capacidade e encerramento precisam ser configurados pela equipe.
+Os preços de referência de 2025 estão cadastrados, **pendentes de aprovação**. Descontos estão inativos e não aprovados. Cohama, Vinhais, Golden e Cohatrac estão habilitadas para solicitações de retirada. As fotos fornecidas e a logo oficial já estão integradas. O WhatsApp central autorizado é **+55 98 98523-0503**: ao salvar a solicitação, o site abre o contato com o resumo preenchido para o cliente revisar e enviar. Horários, taxas, capacidade e encerramento precisam ser configurados pela equipe.
 
 Solicitações de entrega podem ser recebidas com endereço livre se a região ainda não foi configurada; o frete fica pendente e a equipe precisa confirmar atendimento. Sem horários cadastrados, o cliente informa um horário solicitado, explicitamente sujeito à confirmação. Para restringir dias, cadastre intervalos ou uma lista vazia `[]` no dia correspondente.
 

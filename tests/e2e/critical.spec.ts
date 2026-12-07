@@ -19,7 +19,7 @@ test.beforeAll(async ({ request }) => {
   ).toBeTruthy();
   const d = await (await request.get('/api/admin')).json();
   d.settings.pricingApproved = true;
-  d.settings.whatsapp = '5598999999999';
+  d.settings.whatsapp = '5598985230503';
   d.settings.stores = d.settings.stores.map((s: any) => ({ ...s, approved: true }));
   expect(
     (
@@ -103,6 +103,14 @@ test('API anônima não expõe preços, clientes ou orçamentos e bloqueia orige
 });
 test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento', async ({ page }) => {
   const errors: string[] = [];
+  // Intercept the handoff so no request or test message reaches WhatsApp.
+  await page.route('https://wa.me/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>WhatsApp interceptado no teste.</p>',
+    }),
+  );
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/encomenda?guests=35');
   await page.getByRole('button', { name: 'Só essenciais' }).click();
@@ -147,24 +155,36 @@ test('fluxo completo PF: recomendação, agendamento, privacidade e salvamento',
     .click();
   await expect(page.locator('body')).not.toContainText('R$');
   await page.getByRole('checkbox').check();
+  await page.screenshot({ path: join(tmpdir(), 'dezembro-mix-qa', 'whatsapp-review-desktop.png') });
   const saved = page.waitForResponse(
     (r) => r.url().endsWith('/api/orders') && r.request().method() === 'POST',
   );
   await page
     .locator('.builder-navigation')
-    .getByRole('button', { name: 'Salvar solicitação e continuar' })
+    .getByRole('button', { name: 'Salvar e abrir WhatsApp' })
     .click();
   const result = await (await saved).json();
   orderCode = result.code;
   expect(orderCode).toMatch(/^DMX-\d{6}$/);
-  expect(result.whatsappUrl).toContain('https://wa.me/5598999999999');
+  expect(result.whatsappUrl).toContain('https://wa.me/5598985230503');
   expect(result.message).not.toMatch(/R\$|priceCents/);
-  await expect(
-    page.getByText('Envie a mensagem pelo WhatsApp para continuar o atendimento.', {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abrir WhatsApp e continuar' })).toBeVisible();
+  await page.waitForURL((url) => url.hostname === 'wa.me');
+  const destination = new URL(page.url());
+  expect(destination.pathname).toBe('/5598985230503');
+  expect(destination.searchParams.get('text')).toBe(result.message);
+  for (const value of [
+    orderCode,
+    'Cliente Teste E2E',
+    '98999999999',
+    'Encontro entre amigos',
+    '35 pessoas',
+    'Volume total: 14 L',
+    'Total de embalagens: 4',
+    'Horário: 16:00',
+    'Modalidade: Entrega',
+    'Rua de Teste E2E, 25 — Cohama',
+  ])
+    expect(result.message).toContain(value);
   expect(errors).toEqual([]);
 });
 test('carrinho recupera sabores, montagem manual admite apenas 200 ml e PJ', async ({ page }) => {
@@ -206,6 +226,49 @@ test('carrinho recupera sabores, montagem manual admite apenas 200 ml e PJ', asy
   await expect(page.getByLabel('Nome da empresa')).toBeVisible();
   await expect(page.getByLabel('Nome do responsável')).toBeVisible();
   await expect(page.getByLabel('CPF', { exact: true })).toHaveCount(0);
+  await page.getByLabel('Nome da empresa').fill('Empresa Teste E2E');
+  await page.getByLabel('Nome do responsável').fill('Responsável Teste E2E');
+  await page.getByLabel('WhatsApp com DDD').fill('98988887777');
+  await page
+    .locator('.builder-navigation')
+    .getByRole('button', { name: 'Continuar', exact: true })
+    .click();
+  await page.getByRole('checkbox').check();
+  const mobileFinalize = page
+    .locator('.mobile-order-bar')
+    .getByRole('button', { name: 'Salvar e abrir WhatsApp', exact: true });
+  await expect(mobileFinalize).toBeVisible();
+  const finalizeBounds = await mobileFinalize.boundingBox();
+  expect(finalizeBounds!.x + finalizeBounds!.width).toBeLessThanOrEqual(390);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  await page.screenshot({ path: join(tmpdir(), 'dezembro-mix-qa', 'whatsapp-review-mobile.png') });
+  await page.route('https://wa.me/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>WhatsApp interceptado no teste.</p>',
+    }),
+  );
+  await page
+    .locator('.builder-navigation')
+    .getByRole('button', { name: 'Salvar e abrir WhatsApp', exact: true })
+    .click();
+  await page.waitForURL((url) => url.hostname === 'wa.me');
+  const destination = new URL(page.url());
+  expect(destination.pathname).toBe('/5598985230503');
+  const message = destination.searchParams.get('text')!;
+  for (const value of [
+    'Empresa Teste E2E',
+    'Responsável Teste E2E',
+    '98988887777',
+    '1x Acerola — 200 ml',
+    'Modalidade: Retirada',
+    'Unidade: Cohama',
+    'Horário: 15:00',
+  ])
+    expect(message).toContain(value);
 });
 test('admin: autenticar, localizar orçamento, confirmar venda e exportar produção', async ({
   page,

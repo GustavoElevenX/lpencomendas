@@ -279,9 +279,10 @@ function Builder({
         sessionId: tracking.sessionId,
         attribution: tracking.attribution,
       };
-      const response = await api<typeof result>('/api/orders', input);
+      const response = await api<NonNullable<typeof result>>('/api/orders', input);
       setResult(response);
       localStorage.removeItem('mix-cart-v1');
+      if (response.whatsappUrl) await openWhatsapp(response);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -289,13 +290,13 @@ function Builder({
       locked.current = false;
     }
   }
-  async function openWhatsapp() {
-    if (!result) return;
+  async function openWhatsapp(saved: NonNullable<typeof result> | null = result) {
+    if (!saved) return;
     setBusy(true);
     setError('');
     try {
       const { url } = await api<{ url: string }>('/api/orders/whatsapp', {
-        receipt: result.receipt,
+        receipt: saved.receipt,
       });
       window.location.assign(url);
     } catch (e) {
@@ -343,7 +344,7 @@ function Builder({
           solicitação ainda precisa da confirmação de valores, data e disponibilidade pela equipe.
         </p>
         {result.whatsappUrl ? (
-          <button className="button" onClick={openWhatsapp} disabled={busy}>
+          <button className="button" onClick={() => void openWhatsapp()} disabled={busy}>
             <MessageCircle size={20} />
             Abrir WhatsApp e continuar
           </button>
@@ -841,7 +842,7 @@ function Builder({
               {busy
                 ? 'Só um instante…'
                 : step === 5
-                  ? 'Salvar solicitação e continuar'
+                  ? 'Salvar e abrir WhatsApp'
                   : step === 1 && cart.guests && !cart.items.length
                     ? 'Encontrar minha combinação'
                     : 'Continuar'}
@@ -887,7 +888,7 @@ function Builder({
             onClick={step === 5 ? submit : next}
             disabled={busy}
           >
-            {busy ? 'Aguarde…' : step === 5 ? 'Salvar solicitação' : 'Continuar'}
+            {busy ? 'Aguarde…' : step === 5 ? 'Salvar e abrir WhatsApp' : 'Continuar'}
           </button>
           <p className="summary-footnote">
             Sem pedido mínimo.
@@ -904,7 +905,7 @@ function Builder({
           </span>
         </div>
         <button className="button small" onClick={step === 5 ? submit : next} disabled={busy}>
-          {busy ? 'Aguarde…' : step === 5 ? 'Salvar solicitação' : 'Continuar'}
+          {busy ? 'Aguarde…' : step === 5 ? 'Salvar e abrir WhatsApp' : 'Continuar'}
         </button>
       </div>
     </main>

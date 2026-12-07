@@ -8,7 +8,7 @@
 - [ ] Confirmar disponibilidade de cada SKU e opções de açúcar com preços próprios.
 - [x] Habilitar Cohama, Vinhais, Golden e Cohatrac para solicitações de retirada.
 - [ ] Conferir se endereços e contatos cadastrados precisam de atualização.
-- [ ] Configurar o WhatsApp central de vendas separado dos números dos PDVs.
+- [x] Configurar o WhatsApp central autorizado: +55 98 98523-0503.
 - [ ] Configurar agenda, horários especiais, feriados, bloqueios e encerramento.
 - [ ] Configurar capacidade real diária e regiões/taxas de entrega.
 - [ ] Substituir todos os placeholders por fotos reais autorizadas e inserir logos oficiais.

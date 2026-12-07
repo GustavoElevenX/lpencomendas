@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Catalog, Settings } from '../lib/types';
+import { DEFAULT_WHATSAPP } from '../lib/whatsapp';
 const rows: [string, string, (number | null)[]][] = [
   ['abacaxi', 'Abacaxi', [null, 699, 2049, 3999, 8499]],
   ['abacaxi-hortela', 'Abacaxi com Hortelã', [null, 699, 2049, 3999, 8499]],
@@ -79,7 +80,7 @@ export function seedCatalog(): Catalog {
 }
 export function seedSettings(): Settings {
   return {
-    whatsapp: '',
+    whatsapp: DEFAULT_WHATSAPP,
     pricingApproved: false,
     maxGuests: 10000,
     consumptionMl: 400,
